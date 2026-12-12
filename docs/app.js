@@ -790,29 +790,6 @@ function addShareControls(stage,cards,sections){
  const download=document.createElement('a');
  download.hidden=true;download.download='天王星の占い室-'+topic+'.png';
  const save=button('画像を保存',()=>download.click());
- const options=document.createElement('div');
- options.hidden=true;options.className='paste-options';
- const captionField=document.createElement('textarea');
- captionField.readOnly=true;captionField.rows=2;captionField.value=caption;
- captionField.setAttribute('aria-label','リンク付きの投稿文');
-
- async function copyImage(withCaption){
-  options.hidden=false;
-  try{
-   if(!navigator.clipboard?.write||!window.ClipboardItem)throw new Error('Image clipboard unavailable');
-   const formats=withCaption?{
-    'text/html':richPost(),
-    'image/png':png,
-    'text/plain':new Blob([caption],{type:'text/plain'})
-   }:{'image/png':png};
-   await navigator.clipboard.write([new ClipboardItem(formats)]);
-   status.textContent=withCaption
-    ?'画像と投稿文をコピーしました。SNSの投稿欄に貼り付けてください。片方だけ貼り付いた場合は、もう片方を下のボタンでコピーできます。'
-    :'画像をコピーしました。SNSの投稿欄に貼り付けてください。';
-  }catch{
-   status.textContent='画像をコピーできませんでした。「画像を保存」で投稿に添付し、下の投稿文をコピーしてください。';
-  }
- }
  function richPost(){
   // An embedded image keeps the rich paste independent of this page's blob URL.
   return new Promise((resolve,reject)=>{
@@ -827,22 +804,31 @@ function addShareControls(stage,cards,sections){
    reader.readAsDataURL(png);
   });
  }
- const share=button('SNSに共有',()=>copyImage(true));
- const copyText=button('投稿文をコピー',async()=>{
+ const share=button('SNSに共有',async()=>{
+  if(!navigator.clipboard?.write||!window.ClipboardItem){
+   status.textContent='このブラウザーでは投稿文と画像をまとめてコピーできません。';
+   return;
+  }
+  share.disabled=true;
   try{
-   await navigator.clipboard.writeText(caption);
-   status.textContent='投稿文をコピーしました。SNSの投稿欄に貼り付けてください。';
+   const post=new ClipboardItem({
+    'text/html':richPost(),
+    'image/png':png,
+    'text/plain':new Blob([caption],{type:'text/plain'})
+   });
+   await navigator.clipboard.write([post]);
+   status.textContent='投稿文と画像をまとめてコピーしました。SNSの投稿欄に貼り付けてください。';
   }catch{
-   captionField.focus();captionField.select();
-   status.textContent='投稿文を選択しました。端末のコピー操作でコピーしてください。';
+   status.textContent='コピーできませんでした。ブラウザーのクリップボード設定を確認して、もう一度お試しください。';
+  }finally{
+   share.disabled=false;
   }
  });
- options.append(captionField,button('画像だけコピー',()=>copyImage(false)),copyText);
  const actions=document.createElement('div');
  actions.className='result-actions';
  actions.append(share,save,button('もう一度占う',start),download);
  share.disabled=save.disabled=true;
- stage.append(actions,status,options,original);
+ stage.append(actions,status,original);
  const scene=pageMotion.signal;
  makeResultImage(title,cards,sections).then(blob=>{
   if(scene.aborted)return;
