@@ -119,7 +119,7 @@ function start(){
   const b=button(t,()=>{rememberStep();topic=t; t==='恋愛'?spread():shuffle();});
   const id=[9,6][i];
   const img=new Image();img.alt='';
-  img.sizes='min(40vw, 24svh, 160px)';
+  img.sizes='min(47vw, max(76px, 42svh - 46px), 370px)';
   img.srcset='cards/'+id+'-160.webp 160w, cards/'+id+'-320.webp 320w, cards/'+id+'.webp 480w';
   img.src='cards/'+id+'.webp';
   b.prepend(img);stage.append(b);
@@ -400,6 +400,8 @@ async function choose(dial,cards,done){
  room.querySelector('.hint').textContent=topic+'　／　'+count+'枚スプレッド';
  dial.inert=true;
  dial.classList.add('dealt');
+ dial.style.width=table.width+'px';
+ dial.style.height=table.height+'px';
 
  const board=makeBoard(count);
  const grid=document.createElement('div');
@@ -639,13 +641,18 @@ function reveal(){
   board.append(face);
  });
  const {name,sign,keywords,meaning}=cards[current];
- s.append(board);
  const face=board.children[current];
  const flip=document.createElement('div');
  flip.className='flip'+(picks[current].reversed?' rev':'');
  const inner=document.createElement('div');inner.className='flip-inner';
  const back=printedCard('back.svg?v=13c236f696','');
  face.replaceWith(flip);face.classList.remove('rev');face.classList.add('front');inner.append(back,face);flip.append(inner);
+ const gallery=document.createElement('div');
+ gallery.className='reading-cards';
+ const closeup=flip.cloneNode(true);
+ closeup.setAttribute('aria-hidden','true');
+ gallery.append(closeup,board);
+ s.append(gallery);
  const article=document.createElement('article');
  article.innerHTML='<h2>'+name+' <small>'+sign+'</small></h2>';
  const section=document.createElement('section');
