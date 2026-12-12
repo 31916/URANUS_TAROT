@@ -3,16 +3,21 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const source = readFileSync(new URL('../docs/readings.js', import.meta.url), 'utf8');
-const { readCard, positionName, interpretPosition, synthesizeReading } = runInNewContext(
-  source + '\n({readCard, positionName, interpretPosition, synthesizeReading})'
-);
+const readSource = file => readFileSync(new URL('../docs/' + file, import.meta.url), 'utf8');
+const common = readSource('readings.js');
+function readingEngine(topicFile) {
+  return runInNewContext(common + '\n' + readSource(topicFile) +
+    '\n({readCard, positionName, interpretPosition, synthesizeReading})');
+}
+// A fresh visit loads only the user's selected topic.
+const engines = {'仕事・学業': readingEngine('work.js'), '恋愛': readingEngine('love.js')};
 
 for (const [topic, spread, roles] of [
   ['仕事・学業', 3, ['past', 'present', 'near', 'obstacle', 'action']],
   ['恋愛', 3, ['past', 'present', 'near', 'obstacle', 'action']],
   ['恋愛', 7, ['past', 'present', 'near', 'action', 'feeling', 'feeling', 'outlook']],
 ]) {
+  const {readCard, interpretPosition, synthesizeReading} = engines[topic];
   test(`${topic} / ${spread}: each card and orientation answers the question for its position`, () => {
     for (let first = 0; first < 22; first++) {
       for (const reversed of [true, false]) {
@@ -35,6 +40,7 @@ for (const [topic, spread, roles] of [
 }
 
 test('each included position and orientation contributes to the opening, including optional draws', () => {
+  const {readCard, positionName, synthesizeReading} = engines['恋愛'];
   for (const length of [3, 4, 5, 7]) {
     const spread = length === 7 ? 7 : 3;
     const picks = Array.from({length}, (_, id) => ({id, reversed: false}));
@@ -55,7 +61,7 @@ test('each included position and orientation contributes to the opening, includi
 });
 
 test('mixed draws retain the selected cards at every length and the summary stays readable', () => {
-  for (const topic of ['恋愛', '仕事・学業']) {
+  for (const [topic, {readCard, synthesizeReading}] of Object.entries(engines)) {
     for (const length of topic === '恋愛' ? [3, 4, 5, 7] : [3, 4, 5]) {
       const spread = length === 7 ? 7 : 3;
       for (let first = 0; first < 22; first++) {

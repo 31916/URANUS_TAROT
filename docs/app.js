@@ -1,38 +1,45 @@
 'use strict';
 const room=document.querySelector('#room');
 const navigation=document.querySelector('.reading-nav');
-const readingSource=document.currentScript.dataset.readings;
+const sources=document.currentScript.dataset;
+const bottomBar=document.querySelector('.bottom-bar');
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const previousSteps=[];
-let readingRequest;
+const scripts=new Map();
 let pageMotion=new AbortController();
 let topic, count, deck, picks, current;
 
-function loadReadings(){
- if(!readingRequest){
-  readingRequest=new Promise((resolve,reject)=>{
+function loadScript(src){
+ if(!scripts.has(src)){
+  const request=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src=readingSource;
+   script.src=src;
    script.onload=resolve;
    script.onerror=()=>{
-    script.remove();
-    readingRequest=null;
+    script.remove();scripts.delete(src);
     reject(new Error('鑑定文を読み込めませんでした。もう一度お試しください。'));
    };
    document.head.append(script);
   });
+  scripts.set(src,request);
  }
- return readingRequest;
+ return scripts.get(src);
+}
+function loadReadings(selectedTopic=topic){
+ const bank=selectedTopic==='恋愛'?sources.love:sources.work;
+ return Promise.all([loadScript(sources.readings),loadScript(bank)]);
 }
 
 // Keep each completed step with its controls, including the active slot and any
 // unconfirmed extra card. Only the shuffle transforms its own screen in place.
 function rememberStep(restore){
  const content=restore?null:Array.from(room.children);
- previousSteps.push({content,restore,topic,count,deck,picks:picks.slice(),current});
+ const actions=bottomBar.querySelector('.reading-actions');
+ previousSteps.push({content,actions,restore,topic,count,deck,picks:picks.slice(),current});
  navigation.hidden=false;
 }
 function leavePage(){
+ bottomBar.querySelector('.reading-actions')?.remove();
  pageMotion.abort();
  pageMotion=new AbortController();
 }
@@ -47,6 +54,7 @@ function previousStep(){
  }else{
   leavePage();
   room.replaceChildren(...step.content);
+  if(step.actions)bottomBar.prepend(step.actions);
   room.querySelector('h1').focus();
  }
 }
@@ -67,13 +75,40 @@ async function finishMotion(animations){
 function button(label,action,cls=''){
  const b=document.createElement('button'); b.textContent=label; b.className=cls; b.onclick=action; return b;
 }
-function readingActions(open,skip,label='次の札を開く'){
+function readingActions(next,skip,extraLabel){
  const row=document.createElement('fieldset');
  row.className='reading-actions';
  row.setAttribute('aria-label','鑑定の操作');
- row.append(button(label,open));
- if(skip)row.append(button('最終的な結果までスキップ',skip,'skip'));
+ if(next)row.append(button(extraLabel||'次の札を開く',next,extraLabel?'extra-action':'next-action'));
+ row.append(button('最終的な結果までスキップ',skip,'skip'));
+ bottomBar.prepend(row);
  return row;
+}
+function selectionControls(render,commit){
+ const transfers=cardTransfers(render);
+ const actions=readingActions(()=>finish(reveal),()=>finish(summary));
+ const controls={actions,transfers,busy:false};
+ actions.disabled=true;
+ room.querySelector('.hint').append(rotationGuide());
+ async function finish(destination){
+  if(actions.disabled)return;
+  const scene=pageMotion.signal;
+  controls.busy=true;render();
+  try{
+   await Promise.all([transfers.finished(),loadReadings()]);
+  }catch(error){
+   if(!scene.aborted)room.querySelector('.hint').firstChild.textContent=error.message;
+   return;
+  }finally{
+   controls.busy=false;
+   if(!scene.aborted)render();
+  }
+  if(scene.aborted)return;
+  rememberStep();
+  if(commit)commit();
+  destination();
+ }
+ return controls;
 }
 function rotationGuide(){
  const guide=document.createElement('span');
@@ -328,7 +363,8 @@ function shuffle(savedPoses,initialAngle=0){
    loadReadings().catch(()=>{});
    done.disabled=true;
    done.style.visibility='hidden';
-   if(await cut(dial,cards))await choose(dial,cards,done);
+   const pile=await cut(dial,cards);
+   if(pile)await choose(dial,pile,done);
  });
  s.append(done);
 }
@@ -362,7 +398,8 @@ async function cut(dial,cards){
  const baseLevels=[];
  const stack=[];
  for(const group of stackOrder){baseLevels[group]=stack.length;stack.push(...packets[group]);}
- deck=stack.reverse().map(card=>identities.get(card));
+ stack.reverse();
+ deck=stack.map(card=>identities.get(card));
  const animations=[];
  packets.forEach((sheets,group)=>{
   const packet=document.createElement('div');
@@ -394,7 +431,7 @@ async function cut(dial,cards){
   frames.push({offset:1,transform:pose(0,50-base*3),zIndex:30+base});
   animations.push(packet.animate(frames,{duration:motionTime(5000),fill:'both'}));
  });
- return finishMotion(animations);
+ return await finishMotion(animations)?stack:null;
 }
 // History keeps the previous deck. Turning a card replaces only its current
 // record so it keeps its orientation if it is returned to the table.
@@ -405,9 +442,8 @@ function turnDeckCard(index){
  deck[index]=turned;
  return turned;
 }
-async function choose(dial,cards,done){
+async function choose(dial,pile,done){
  const s=dial.parentElement;
- const pile=cards.slice().sort((a,b)=>Number(getComputedStyle(b).zIndex)-Number(getComputedStyle(a).zIndex));
  const origins=pile.map(card=>card.getBoundingClientRect());
  const table=dial.getBoundingClientRect();
  done.remove();
@@ -424,28 +460,9 @@ async function choose(dial,cards,done){
  grid.className='grid';
  grid.inert=true;
  picks=Array(count).fill(null);
- const transfers=cardTransfers(render);
- let confirming=false;
- const actions=readingActions(()=>finish(reveal),()=>finish(summary));
- async function finish(destination){
-  if(confirming||!picks.every(Boolean))return;
-  const scene=pageMotion.signal;
-  confirming=true;render();
-  try{
-   await Promise.all([transfers.finished(),loadReadings()]);
-  }catch(error){
-   if(!scene.aborted)room.querySelector('.hint').firstChild.textContent=error.message;
-   return;
-  }finally{
-   confirming=false;
-   if(!scene.aborted)render();
-  }
-  if(scene.aborted)return;
-  rememberStep();destination();
- }
- actions.disabled=true;
- room.querySelector('.hint').append(rotationGuide());
- s.append(board,grid,actions);
+ const controls=selectionControls(render);
+ const {actions,transfers}=controls;
+ s.append(board,grid);
  const slots=Array.from(board.children);
  let activeId=null;
  function turn(i){
@@ -456,11 +473,11 @@ async function choose(dial,cards,done){
   const takenCards=new Set(picks.filter(Boolean));
   const filled=takenCards.size,firstEmpty=picks.indexOf(null);
   title.textContent='札を選んで並べる　'+filled+'／'+count;
-  actions.disabled=confirming||filled!==count;
+  actions.disabled=controls.busy||filled!==count;
   slots.forEach((slot,i)=>{
    const pick=picks[i];
    const arriving=pick&&transfers.has(grid.children[deck.indexOf(pick)]);
-   slot.disabled=confirming||(!pick&&activeId===null);
+   slot.disabled=controls.busy||(!pick&&activeId===null);
    slot.className='slot';
    if(pick)slot.classList.add(arriving?'reserved':'back');
    else if(i===firstEmpty)slot.classList.add('target');
@@ -471,7 +488,7 @@ async function choose(dial,cards,done){
   });
   Array.from(grid.children).forEach((card,i)=>{
    const taken=takenCards.has(deck[i]);
-   card.disabled=confirming||taken||filled===count;
+   card.disabled=controls.busy||taken||filled===count;
    card.style.visibility=taken?'hidden':'visible';
   });
  }
@@ -504,13 +521,13 @@ async function choose(dial,cards,done){
    return hit;
   }
   function scrollEdge(){
-   const bottom=document.querySelector('footer').getBoundingClientRect().top;
+   const bottom=bottomBar.getBoundingClientRect().top;
    const dy=point.y<45?-8:point.y>bottom-45?8:0;
    if(dy){window.scrollBy(0,dy);indicate();}
    frame=requestAnimationFrame(scrollEdge);
   }
   source.onpointerdown=e=>{
-   if(dragging||confirming||!e.isPrimary||e.button!==0||!canStart())return;
+   if(dragging||controls.busy||!e.isPrimary||e.button!==0||!canStart())return;
    ignoreClick=false;dragging=true;
    origin={x:e.clientX,y:e.clientY,id:e.pointerId};
    signal=pageMotion.signal;
@@ -529,9 +546,7 @@ async function choose(dial,cards,done){
    if(!ghost){
     ignoreClick=true;
     const r=source.getBoundingClientRect();
-    ghost=document.createElement('div');ghost.className='back flying';
-    Object.assign(ghost.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-    document.body.append(ghost);source.style.opacity='.35';
+    ghost=flyingCard(r);source.style.opacity='.35';
     if(board.contains(source))grid.classList.add('return-zone');
     frame=requestAnimationFrame(scrollEdge);
    }
@@ -550,7 +565,7 @@ async function choose(dial,cards,done){
    if(!origin||origin.id!==e.pointerId)return;
    const dropped=ghost&&e.type==='pointerup';
    clearDrag();
-   if(dropped&&!confirming){
+   if(dropped&&!controls.busy){
     const hit=document.elementFromPoint(e.clientX,e.clientY);
     onDrop(slots.indexOf(hit),grid.contains(hit));
    }
@@ -559,7 +574,7 @@ async function choose(dial,cards,done){
  }
  slots.forEach((slot,i)=>{
   slot.onclick=()=>{
-   if(confirming||dragging)return;
+   if(controls.busy||dragging)return;
    if(picks[i])turn(i);
    else{
     const from=picks.findIndex(p=>p&&p.id===activeId);
@@ -571,7 +586,7 @@ async function choose(dial,cards,done){
    else if(returned)move(i,null);
   });
   slot.onkeydown=e=>{
-   if(confirming||!picks[i])return;
+   if(controls.busy||!picks[i])return;
    if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();move(i,null);}
    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();const dest=Math.max(0,Math.min(picks.length-1,i+(e.key==='ArrowLeft'?-1:1)));
@@ -657,12 +672,16 @@ function cardTransfers(render){
  }
  return {has:source=>active.has(source),add,settle,finished};
 }
+function flyingCard(bounds){
+ const card=document.createElement('div');card.className='back flying';
+ Object.assign(card.style,{left:bounds.left+'px',top:bounds.top+'px',width:bounds.width+'px',height:bounds.height+'px'});
+ document.body.append(card);
+ return card;
+}
 function travel(source,target){
  const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
- const card=document.createElement('div');card.className='back flying';
- Object.assign(card.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});
+ const card=flyingCard(a);
  const x=b.left+b.width/2-a.left-a.width/2,y=b.top+b.height/2-a.top-a.height/2;
- document.body.append(card);
  return card.animate([
   {transform:'none'},
   {transform:'translate('+x*.48+'px,'+(y*.5-18)+'px) rotate(-5deg) scale(1.12)',boxShadow:'0 16px 22px #15101dc0'},
@@ -706,17 +725,17 @@ function reveal(){
  section.className='meaning';
  section.innerHTML='<h3>'+sign+'の意味</h3><p>重要ワード　'+keywords+'</p><p>'+meaning+'</p>';
  article.append(section);
- article.insertAdjacentHTML('beforeend','<h3>'+topic+'についての読み</h3><p>'+interpretPosition(cards,current,count,topic)+'</p>');
+ article.insertAdjacentHTML('beforeend','<h3>'+topic+'についての読み</h3><p>'+interpretPosition(cards,current,count)+'</p>');
  s.append(article);
  const finishReading=()=>{rememberStep();summary();};
  if(count===3&&current===picks.length-1&&picks.length<5){
   const q=document.createElement('h2');
   q.textContent=current===2?'今、何が壁になっているのか、カードに聞いてみますか？':'その壁を越えるヒントも、カードに聞いてみますか？';
-  s.append(q,readingActions(drawExtra,finishReading,(picks.length+1)+'枚目を引く'));
+  readingActions(drawExtra,finishReading,(picks.length+1)+'枚目を引く').prepend(q);
  }else if(current===picks.length-1){
-  s.append(readingActions(finishReading,null,'総合鑑定を読む'));
+  readingActions(null,finishReading);
  }else{
-  s.append(readingActions(()=>{rememberStep();current++;reveal();},finishReading));
+  readingActions(()=>{rememberStep();current++;reveal();},finishReading);
  }
 }
 function drawExtra(){
@@ -729,40 +748,29 @@ function drawExtra(){
  const slot=board.firstElementChild;
  slot.setAttribute('aria-label',number+'枚目・空き');
  const grid=document.createElement('div');grid.className='grid';
- let selected=null,confirming=false;
- const transfers=cardTransfers(render);
+ let selected=null;
+ const controls=selectionControls(render,()=>{
+  current=picks.length;
+  picks.push(deck[selected.index]);
+ });
+ const {actions,transfers}=controls;
  function render(){
   const pick=selected&&deck[selected.index];
   const arriving=selected&&transfers.has(selected.card);
   slot.className='slot '+(selected?(arriving?'reserved':'back'):'target');
   slot.textContent=selected&&!arriving?'':number;
   slot.style.transform='rotate('+(pick?pick.turns*180:0)+'deg)';
-  slot.disabled=confirming||!selected;
+  slot.disabled=controls.busy||!selected;
   if(pick)slot.setAttribute('aria-label',(pick.reversed?'逆位置':'正位置')+'・タップで半回転');
-  actions.disabled=confirming||!selected;
+  actions.disabled=controls.busy||!selected;
   for(const card of grid.children){
    const taken=selected?.card===card||transfers.has(card);
-   card.disabled=confirming||taken;
+   card.disabled=controls.busy||taken;
    card.style.visibility=taken?'hidden':'visible';
   }
  }
  slot.onclick=()=>{turnDeckCard(selected.index);render();};
- const actions=readingActions(()=>finish(reveal),()=>finish(summary));
- async function finish(destination){
-  if(confirming||!selected)return;
-  const scene=pageMotion.signal;
-  confirming=true;render();
-  await transfers.finished();
-  if(scene.aborted)return;
-  confirming=false;render();
-  rememberStep();
-  current=picks.length;
-  picks.push(deck[selected.index]);
-  destination();
- }
- actions.disabled=true;
- room.querySelector('.hint').append(rotationGuide());
- stage.append(board,grid,actions);
+ stage.append(board,grid);
  for(const entry of remaining){
   const index=deck.indexOf(entry);
   const card=button('',()=>{
@@ -824,7 +832,7 @@ async function openFromAddress(){
  }
  const stage=screen('総合鑑定','鑑定結果を読み込んでいます。');
  const scene=pageMotion.signal;
- try{await loadReadings();}catch(error){
+ try{await loadReadings(reading.topic);}catch(error){
   if(!scene.aborted){
    room.querySelector('.hint').textContent=error.message;
    stage.append(button('もう一度読み込む',openFromAddress));
@@ -876,7 +884,12 @@ function addShareControls(stage,cards,sections,key){
    reader.readAsDataURL(png);
   });
  }
+ const captionField=document.createElement('textarea');
+ captionField.className='share-caption';captionField.hidden=true;captionField.readOnly=true;
+ captionField.setAttribute('aria-label','SNSの投稿文');captionField.rows=3;
+ captionField.value=caption;captionField.onfocus=()=>captionField.select();
  const share=button('SNSに共有',async()=>{
+  captionField.hidden=false;
   if(!navigator.clipboard?.write||!window.ClipboardItem){
    status.textContent='このブラウザーでは投稿文と画像をまとめてコピーできません。';
    return;
@@ -885,11 +898,14 @@ function addShareControls(stage,cards,sections,key){
   try{
    const post=new ClipboardItem({
     'text/html':richPost(),
-    'image/png':png,
-    'text/plain':new Blob([caption],{type:'text/plain'})
-   });
+    'text/plain':new Blob([caption],{type:'text/plain'}),
+    'image/png':png
+   },{presentationStyle:'inline'});
    await navigator.clipboard.write([post]);
-   status.textContent='投稿文と画像をまとめてコピーしました。SNSの投稿欄に貼り付けてください。';
+   const linux=/Linux/i.test(navigator.platform)&&!/Android/i.test(navigator.userAgent);
+   status.textContent='投稿文と画像をまとめてコピーしました。'+(linux
+    ?'画像だけ貼り付いたときは、同じ投稿欄で Ctrl＋Shift＋V をお試しください。'
+    :'SNSの投稿欄に貼り付けてください。');
   }catch{
    status.textContent='コピーできませんでした。ブラウザーのクリップボード設定を確認して、もう一度お試しください。';
   }finally{
@@ -900,9 +916,11 @@ function addShareControls(stage,cards,sections,key){
  actions.className='result-actions';
  actions.append(share,button('もう一度占う',start));
  share.disabled=true;
- stage.append(actions,status,original);
+ stage.append(actions,status,captionField,original);
  const scene=pageMotion.signal;
- makeResultImage(cards,sections).then(blob=>{
+ loadScript(sources.image).then(()=>{
+  if(!scene.aborted)return makeResultImage(cards,sections);
+ }).then(blob=>{
   if(scene.aborted)return;
   png=blob;
   const url=URL.createObjectURL(blob);
@@ -916,115 +934,4 @@ function addShareControls(stage,cards,sections,key){
  }).catch(()=>{
   if(!scene.aborted)status.textContent='共有画像を作成できませんでした。ページを再読み込みして、もう一度お試しください。';
  });
-}
-
-function imageTextLines(ctx,text,width,segmenter){
- const letters=Array.from(text),lines=[];
- const opening='「『（【〈《',closing='、。，．？！：；」』）】〉》ぁぃぅぇぉっゃゅょァィゥェォッャュョー';
- const boundaries=new Set();
- if(segmenter){
-  let offset=0;
-  for(const part of text.split(/(（[正逆]位置）)/u)){
-   const words=/^（[正逆]位置）$/u.test(part)?[{segment:part}]:segmenter.segment(part);
-   for(const {segment} of words){offset+=Array.from(segment).length;boundaries.add(offset);}
-  }
- }
- const canBreak=i=>!opening.includes(letters[i-1])&&!closing.includes(letters[i]);
- for(let start=0;start<letters.length;){
-  let end=start+1;
-  while(end<letters.length&&ctx.measureText(letters.slice(start,end+1).join('')).width<=width)end++;
-  // Give a short final line enough context to read as a phrase.
-  if(end<letters.length&&letters.length-end<4)end=Math.max(start+1,letters.length-6);
-  if(end<letters.length){
-   while(end>start+1&&!canBreak(end))end--;
-   for(let i=end;i>=Math.max(start+1,end-4);i--){
-    if(boundaries.has(i)&&canBreak(i)){end=i;break;}
-   }
-  }
-  lines.push(letters.slice(start,end).join(''));
-  start=end;
- }
- return lines;
-}
-
-async function makeResultImage(cards,sections){
- // Copy the displayed reading's type hierarchy and colors at a fixed export resolution.
- const article=room.querySelector('.summary-reading');
- const panel=getComputedStyle(article);
- const bodySize=35;
- const scale=bodySize/parseFloat(panel.fontSize);
- function type(node){
-  const style=getComputedStyle(node);
-  const size=Math.round(parseFloat(style.fontSize)*scale);
-  return {font:style.fontWeight+' '+size+'px '+style.fontFamily,color:style.color};
- }
- const heading=type(article.querySelector('h2')),lead=type(article.querySelector('p'));
- const body=type(article.lastElementChild.querySelector('p'));
- const family=panel.fontFamily,panelColor=panel.backgroundColor,rule=panel.borderTopColor;
- const muted=getComputedStyle(room.querySelector('.hint')).color;
- const ground=getComputedStyle(document.body).backgroundColor;
- const subtitle=room.querySelector('.hint').textContent;
- const images=await Promise.all(cards.map(async card=>{
-  const image=new Image();image.src='cards/'+card.id+'.webp';await image.decode();return image;
- }));
- const canvas=document.createElement('canvas');
- const width=canvas.width=900,margin=64,measure=width-2*margin;
- const ctx=canvas.getContext('2d',{alpha:false});
- const segmenter=Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null;
- const seven=cards.length===7;
- const positions=seven?[[1,0],[2,3],[0,3],[1,4],[0,1],[2,1],[1,2]]:[[0,0],[1,0],[2,0],[0,1],[1,1]];
- const cardWidth=seven?184:198,cardHeight=Math.round(cardWidth*1.73);
- const columnWidth=measure/3,stepY=(cardHeight+28)/(seven?2:1);
- const lastRow=Math.max(...positions.slice(0,cards.length).map(([,row])=>row));
- const cardTop=206,panelTop=Math.ceil(cardTop+lastRow*stepY+cardHeight+44);
- const paragraphGap=30;
- let y=panelTop;
- const blocks=sections.map(([label,copy],i)=>{
-  const text=i===0?lead:body,lineHeight=i===0?66:62;
-  ctx.font=text.font;
-  const paragraphs=copy.map(p=>imageTextLines(ctx,p,measure,segmenter));
-  const top=y,headingY=y+40,bodyY=headingY+84;
-  y=bodyY+paragraphs.reduce((h,lines)=>h+lines.length*lineHeight+paragraphGap,-paragraphGap)+36;
-  return {label,top,headingY,bodyY,text,lineHeight,paragraphs};
- });
- canvas.height=Math.ceil(y+32);
- ctx.textBaseline='top';
- ctx.imageSmoothingQuality='high';
- ctx.fillStyle=ground;ctx.fillRect(0,0,width,canvas.height);
- const sky=ctx.createLinearGradient(0,0,0,panelTop);
- sky.addColorStop(0,'#1b4248');sky.addColorStop(1,ground);
- ctx.fillStyle=sky;ctx.fillRect(0,0,width,panelTop);
- ctx.fillStyle=body.color;ctx.font='500 60px '+family;
- ctx.fillText('総合鑑定',margin,35);
- ctx.fillStyle=muted;ctx.font='32px '+family;
- ctx.fillText(subtitle,margin,123);
- ctx.textAlign='right';ctx.font='26px '+family;ctx.fillStyle=heading.color;
- ctx.fillText('天王星の占い室',width-margin,52);ctx.textAlign='left';
-
- cards.forEach((card,i)=>{
-  const [col,row]=positions[i];
-  const x=margin+(col+.5)*columnWidth,top=cardTop+row*stepY;
-  const image=images[i],scale=Math.min(cardWidth/image.naturalWidth,cardHeight/image.naturalHeight);
-  const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
-  ctx.save();ctx.translate(x,top+cardHeight/2);
-  if(card.reversed)ctx.rotate(Math.PI);
-  ctx.shadowColor='#04161d';ctx.shadowBlur=10;ctx.shadowOffsetY=3;
-  ctx.fillStyle='#e2ceaa';ctx.fillRect(-w/2-1,-h/2-1,w+2,h+2);
-  ctx.shadowColor='transparent';
-  ctx.drawImage(image,-w/2,-h/2,w,h);ctx.restore();
- });
-
- ctx.fillStyle=panelColor;ctx.strokeStyle=rule;ctx.lineWidth=2;
- ctx.beginPath();ctx.roundRect(26,panelTop,width-52,y-panelTop,10);ctx.fill();ctx.stroke();
- for(const block of blocks){
-  if(block.top>panelTop){ctx.fillStyle=rule;ctx.fillRect(margin,block.top,measure,2);}
-  ctx.font=heading.font;ctx.fillStyle=heading.color;ctx.fillText(block.label,margin,block.headingY);
-  ctx.font=block.text.font;ctx.fillStyle=block.text.color;
-  let lineY=block.bodyY;
-  for(const paragraph of block.paragraphs){
-   for(const line of paragraph){ctx.fillText(line,margin,lineY);lineY+=block.lineHeight;}
-   lineY+=paragraphGap;
-  }
- }
- return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG encoding failed')),'image/png'));
 }
