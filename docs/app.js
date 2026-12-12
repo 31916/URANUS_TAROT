@@ -173,7 +173,7 @@ function start(){
  previousSteps.length=0;
  navigation.hidden=true;
  topic=null; deck=[]; picks=[]; count=3; current=0;
- const stage=screen('何を占いますか','心に浮かんだ悩みをひとつ選んでください。');
+ const stage=screen('何を占おうか','今、心に浮かんでいる悩みをひとつ選んで。');
  stage.className='choices';
  for(const [i,t] of ['仕事・学業','恋愛'].entries()){
   const b=button(t,()=>{rememberStep();topic=t; t==='恋愛'?spread():shuffle();});
@@ -186,11 +186,11 @@ function start(){
  }
 }
 function spread(){
- const s=screen('恋愛の占い方','今、どちらを知りたいですか。');
+ const s=screen('恋愛の占い方','今、あなたが知りたいのはどちらだろう。');
  s.classList.add('spread-options');
  const options=[
-  {n:3,name:'3枚スプレッド',title:'恋の流れを知りたい',detail:'過去・現在・近い未来をたどり、<br>今の関係と次の一歩を読みます。',points:[[40,50],[80,50],[120,50]]},
-  {n:7,name:'7枚ヘキサグラム',title:'ふたりの気持ちを知りたい',detail:'恋の流れに相手と自分の気持ちを重ね、<br>接し方のヒントと関係の行く先を読みます。',points:[[80,14],[119,71],[41,71],[80,90],[41,33],[119,33],[80,52]]}
+  {n:3,name:'3枚スプレッド',title:'恋の流れを知りたい',detail:'過去・現在・近い未来をたどり、<br>今の関係と次の一歩を読み解く。',points:[[40,50],[80,50],[120,50]]},
+  {n:7,name:'7枚ヘキサグラム',title:'ふたりの気持ちを知りたい',detail:'恋の流れにふたりの心を重ね、<br>向き合い方と恋の行く先を読み解く。',points:[[80,14],[119,71],[41,71],[80,90],[41,33],[119,33],[80,52]]}
  ];
  for(const {n,name,title,detail,points} of options){
   const b=button('',()=>{rememberStep();count=n;shuffle();});
@@ -202,7 +202,7 @@ function spread(){
  }
 }
 function shuffle(savedPoses,initialAngle=0){
- const s=screen('札を時計回りに混ぜる','悩みを思い浮かべながら、カードを時計回りに混ぜてください。');
+ const s=screen('札を時計回りに混ぜる','心に問いを浮かべながら、札を時計回りに混ぜてみて。');
  s.innerHTML='<div class="dial" tabindex="0" role="group" aria-label="カードのシャッフル" aria-description="右矢印キーでも混ぜられます"><div class="orbit"></div></div>';
  const dial=s.firstChild, orbit=dial.firstChild;
  const cards=Array.from({length:22},()=>orbit.appendChild(document.createElement('i')));
@@ -396,7 +396,7 @@ async function cut(dial,cards){
  const identities=new Map(cards.map((card,i)=>[card,deck[i]]));
  const title=room.querySelector('h1'),hint=room.querySelector('.hint');
  title.textContent='山札をそろえる';
- hint.textContent='混ぜた22枚を一つの山にまとめます。';
+ hint.textContent='混ぜた二十二枚の札が、ひとつの山に集まってゆく。';
  const ease='cubic-bezier(.42,0,.18,1)';
  const pitch=3;
  const faceAt=level=>'translate(-50%,-50%) translateY('+(-level*pitch)+'px) scaleY(.38)';
@@ -411,7 +411,7 @@ async function cut(dial,cards){
  if(!await finishMotion(gathering))return false;
  dial.classList.add('cutting');
  title.textContent='山札を切る';
- hint.textContent='三つに分けた山を、ひと山ずつ重ねます。';markPhrases(hint);
+ hint.textContent='三つに分かれた山が、ひと山ずつ重なってゆく。';markPhrases(hint);
  const gap=Math.min(dial.clientWidth,dial.clientHeight)*.25;
  const orbit=dial.querySelector('.orbit');
  // The squared stack is bottom-to-top. Cut its top eight as A.
@@ -791,7 +791,7 @@ function reveal(){
  const finishReading=()=>{rememberStep(reveal);summary();};
  if(count===3&&current===picks.length-1&&picks.length<5){
   const q=document.createElement('h2');
-  q.textContent=current===2?'今、何が壁になっているのか、カードに聞いてみますか？':'その壁を越えるヒントも、カードに聞いてみますか？';
+  q.textContent=current===2?'今、何が壁になっているのか、もう一枚に尋ねてみる？':'その壁を越える糸口も、もう一枚に尋ねてみる？';
   markPhrases(q);
   readingActions(drawExtra,finishReading,(picks.length+1)+'枚目を引く','extra-action').prepend(q);
  }else if(current===picks.length-1){

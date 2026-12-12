@@ -4,12 +4,12 @@ const arcana = [
     name: "愚者",
     upright: {
       keywords: "旅立ち・好奇心",
-      meaning: "旅人が崖の先へ顔を向ける姿には、経験がなくても踏み出せる身軽さがあります。",
+      meaning: "崖の先を見上げる旅人の荷物は、ほんのひと包み。あなたにも、心ひとつで踏み出せる道がある。",
       tone: "open"
     },
     reversed: {
       keywords: "油断・足元",
-      meaning: "視線が遠くへ向くぶん、すぐ足元にある条件を見落としやすい状態です。",
+      meaning: "旅人の目は遠くの空に向いている。胸がはやるときこそ、踏み出す足のすぐ下を見てごらん。",
       tone: "strain"
     }
   },
@@ -17,12 +17,12 @@ const arcana = [
     name: "魔術師",
     upright: {
       keywords: "着手・技能",
-      meaning: "卓に並ぶ道具は、すでにある知識や技術を使って考えを形にする力を示します。",
+      meaning: "魔術師の卓には、もう道具がそろっている。あなたが形にしたいものにも、今の手でできることがあるはず。",
       tone: "open"
     },
     reversed: {
       keywords: "空回り・見せかけ",
-      meaning: "道具を扱う手つきばかりが目立ち、意図したことと実際の働きがかみ合わない状態です。",
+      meaning: "どんなに鮮やかな手つきも、使いどころを違えれば空を切る。何をするために、その道具を手に取ったのだろう。",
       tone: "strain"
     }
   },
@@ -30,12 +30,12 @@ const arcana = [
     name: "女教皇",
     upright: {
       keywords: "洞察・静けさ",
-      meaning: "巻物を膝に置いて座る人物は、すぐには言葉にせず、静かに見極める知性を表します。",
+      meaning: "女教皇の膝には、まだ開ききっていない巻物がある。すぐには言葉にならない思いにも、耳を澄ませてみて。",
       tone: "pause"
     },
     reversed: {
       keywords: "沈黙・思い込み",
-      meaning: "胸の内にしまった疑問が、確かめる機会を得られず思い込みに変わりやすい状態です。",
+      meaning: "胸にしまった問いは、長く抱えるうちに答えと見分けがつかなくなる。あなたが本当に知っているのは、どこまでだろう。",
       tone: "strain"
     }
   },
@@ -43,12 +43,12 @@ const arcana = [
     name: "女帝",
     upright: {
       keywords: "養育・実り",
-      meaning: "実った麦は、手をかけたものが自ら育ち、実りを返すまでの豊かな時間を映しています。",
+      meaning: "女帝の足元で、麦の穂が重たげに揺れている。あなたが心を配ってきたものにも、実りの時が近づいているようだ。",
       tone: "open"
     },
     reversed: {
       keywords: "過保護・消耗",
-      meaning: "育てたいという思いが強くなり、手をかける側にも受ける側にも余裕がなくなっています。",
+      meaning: "大切に育てたものほど、つい手を出したくなるもの。少し手を休めたら、自分で伸びようとする芽が見えるかもしれない。",
       tone: "strain"
     }
   },
@@ -56,12 +56,12 @@ const arcana = [
     name: "皇帝",
     upright: {
       keywords: "秩序・責任",
-      meaning: "石の玉座は、境界を定め、引き受けた責任を守り抜く安定感を示します。",
+      meaning: "皇帝が腰を下ろすのは、揺るぎない石の玉座。ここまでは引き受けると決めた、その覚悟があなたの足元を支えている。",
       tone: "open"
     },
     reversed: {
       keywords: "硬直・支配",
-      meaning: "安定を支えた決まりが硬くなり、事情に合わせて変える自由が狭まっています。",
+      meaning: "かつて安心をくれた決まりが、今は少し窮屈なのかもしれない。守りたいもののために、変えてもよいことは何だろう。",
       tone: "strain"
     }
   },
@@ -69,12 +69,12 @@ const arcana = [
     name: "教皇",
     upright: {
       keywords: "師・学び",
-      meaning: "二人の聞き手に向き合う姿は、信頼する人から知恵や価値観を受け継ぐ場面です。",
+      meaning: "教皇の言葉に、二人が静かに耳を傾けている。あなたの胸にも、折に触れて思い出す誰かの教えがあるだろうか。",
       tone: "open"
     },
     reversed: {
       keywords: "同調・違和感",
-      meaning: "教わった価値観と自分の実感との間に隔たりがあり、従うだけでは納得しきれない状態です。",
+      meaning: "尊敬する人の教えでも、胸のどこかがうなずけないことはある。その小さな違和感に、あなた自身の考えが宿っている。",
       tone: "strain"
     }
   },
@@ -82,12 +82,12 @@ const arcana = [
     name: "恋人",
     upright: {
       keywords: "共感・選択",
-      meaning: "向き合う二人には、心が惹かれるものを自分の意思で選び取るという主題が重なります。",
+      meaning: "二人の上に、同じ光が降り注いでいる。目の前にいくつか道があるなら、あなたの心はどれに惹かれるだろう。",
       tone: "open"
     },
     reversed: {
       keywords: "迷い・不一致",
-      meaning: "気持ちや価値観がそろわず、何を選ぶか決めかねて心が揺れる状態です。",
+      meaning: "違う願いの間で、心が揺れているようだ。誰かの望みに応えようとする前に、自分の願いをそっと聞いてみて。",
       tone: "strain"
     }
   },
@@ -95,12 +95,12 @@ const arcana = [
     name: "戦車",
     upright: {
       keywords: "前進・統率",
-      meaning: "異なる二頭を前にした御者は、ばらばらの力を一つの進路に集める意志を象徴します。",
+      meaning: "戦車の前にいるのは、色の違う二頭のスフィンクス。行き先を心に定めたとき、別々の力があなたを同じ方へ運んでくれる。",
       tone: "open"
     },
     reversed: {
       keywords: "暴走・不調和",
-      meaning: "進もうとする勢いに調整が追いつかず、速さや向きにずれが生じています。",
+      meaning: "気持ちはもう先へ進んでいるのに、車輪の向きがそろわない。急ぎたいときほど、何が追いついていないのかを見てごらん。",
       tone: "strain"
     }
   },
@@ -108,12 +108,12 @@ const arcana = [
     name: "力",
     upright: {
       keywords: "忍耐・信頼",
-      meaning: "獅子にそっと手を添える姿は、力ずくで従わせず、時間をかけて信頼を育てる強さを示します。",
+      meaning: "獅子に添えた手は驚くほど穏やか。怖がるもののそばで静かに待てることも、あなたの強さのひとつ。",
       tone: "open"
     },
     reversed: {
       keywords: "疲労・気負い",
-      meaning: "こらえ続けた疲れや気負いのために、いつもの穏やかさを保ちにくい状態です。",
+      meaning: "穏やかでいようと、ずいぶん力を使ってきたのかもしれない。支えてきたその手も、ときには休ませていい。",
       tone: "strain"
     }
   },
@@ -121,12 +121,12 @@ const arcana = [
     name: "隠者",
     upright: {
       keywords: "内省・探究",
-      meaning: "隠者の灯が照らすのはすぐ先の足場です。一人で考える時間に、自分なりの答えを見いだす札です。",
+      meaning: "隠者の灯が照らすのは、次の一歩が届くところまで。ひとりで静かに考えるうちに、あなたの足元にも道が見えてくる。",
       tone: "pause"
     },
     reversed: {
       keywords: "孤立・閉塞",
-      meaning: "一人で深く考える時間が長引き、外から別の見方を取り入れにくくなっています。",
+      meaning: "同じ問いをひとりでたどっていると、灯の届くところばかり歩いてしまう。誰かの言葉をひとつ、そこへ迎えてみて。",
       tone: "strain"
     }
   },
@@ -134,12 +134,12 @@ const arcana = [
     name: "運命の輪",
     upright: {
       keywords: "転機・巡り",
-      meaning: "巡る輪は、自分だけでは決められない時機や、偶然が開く機会を表します。",
+      meaning: "自分の手を離れたところでも、輪は回っている。思いがけず開いた道に、あなたの出番があるかもしれない。",
       tone: "open"
     },
     reversed: {
       keywords: "すれ違い・延期",
-      meaning: "望んでいる時機と外の条件がかみ合わず、物事の進み方にずれが生じています。",
+      meaning: "願った時と、機会が巡ってくる時に、少しずれがあるようだ。次に輪が巡るまでに、手元でできることは何だろう。",
       tone: "strain"
     }
   },
@@ -147,12 +147,12 @@ const arcana = [
     name: "正義",
     upright: {
       keywords: "公平・判断",
-      meaning: "天秤と剣は、双方の事情を量ることと、そのうえで判断を引き受けることを表します。",
+      meaning: "片手に天秤、もう一方の手に剣。両方の言い分に耳を傾けたあとで、あなたはどんな答えを選ぶだろう。",
       tone: "open"
     },
     reversed: {
       keywords: "偏り・早計",
-      meaning: "天秤の片側に重みが寄るように、自分に見えている事情だけで判断しやすい状態です。",
+      meaning: "天秤の片側にだけ、重りが載っている。まだ聞けていない方の事情にも、同じだけ場所を空けてみて。",
       tone: "strain"
     }
   },
@@ -160,12 +160,12 @@ const arcana = [
     name: "吊るされた男",
     upright: {
       keywords: "静観・視点の転換",
-      meaning: "逆さにつられていても表情は穏やかです。動きを止めたからこそ得られる別の視点を表します。",
+      meaning: "逆さにつられた人の顔は、どこか安らか。立ち止まったあなたにだけ、いつもと違う景色が見えるのかもしれない。",
       tone: "pause"
     },
     reversed: {
       keywords: "徒労・我慢",
-      meaning: "待つことに意味を見いだしにくく、費やしてきた時間や我慢が重く感じられる状態です。",
+      meaning: "待ち続けるうちに、何のために待っているのか見えにくくなることがある。あなたが差し出してきた時間にも、目を向けて。",
       tone: "strain"
     }
   },
@@ -173,12 +173,12 @@ const arcana = [
     name: "死神",
     upright: {
       keywords: "終幕・更新",
-      meaning: "地平に差す光とともに進む騎士は、一つの形が終わり、次の段階が始まる節目を示します。",
+      meaning: "白い馬が進む先、遠くの地平に光が差している。ひとつの終わりを見届けたあなたの前に、次の日が明けようとしている。",
       tone: "pause"
     },
     reversed: {
       keywords: "執着・停滞",
-      meaning: "変化が始まっていても、慣れ親しんだものへの思いが強く、区切りをつけにくい状態です。",
+      meaning: "もう形が変わり始めても、なじんだものには心が残る。お別れの前に大切にしておきたいものが、まだあるのかもしれない。",
       tone: "strain"
     }
   },
@@ -186,12 +186,12 @@ const arcana = [
     name: "節制",
     upright: {
       keywords: "調整・融和",
-      meaning: "二つの杯の間を流れる水は、異なるものを少しずつ合わせ、無理のない配分を探る働きです。",
+      meaning: "天使は片方の杯から、もう片方へ細く水を注ぐ。あなたにちょうどよい加減も、少しずつ試すうちに見つかるだろう。",
       tone: "open"
     },
     reversed: {
       keywords: "偏重・行き過ぎ",
-      meaning: "片方へ多く注ぎすぎるように、時間や気持ちの配分が偏り、調整が難しくなっています。",
+      meaning: "片方の杯ばかり満ちて、もう片方は乾いている。あなたの時間や心遣いは、今どこに多く注がれているだろう。",
       tone: "strain"
     }
   },
@@ -199,12 +199,12 @@ const arcana = [
     name: "悪魔",
     upright: {
       keywords: "誘惑・束縛",
-      meaning: "鎖でつながれた二人は、強い魅力や習慣が、いつしか選択の自由を狭める様子を映しています。",
+      meaning: "二人をつなぐ鎖には、よく見るとゆるみがある。強く惹かれるものほど、自分で選び直せることを忘れやすい。",
       tone: "strain"
     },
     reversed: {
       keywords: "自覚・解放",
-      meaning: "自分を縛っていたものの正体が見え、距離の取り方を選び直せる兆しです。",
+      meaning: "自分を縛っていたものに、ようやく名前がつきそうだ。その鎖とどれほど距離を取るか、あなたの手で決めていい。",
       tone: "open"
     }
   },
@@ -212,12 +212,12 @@ const arcana = [
     name: "塔",
     upright: {
       keywords: "衝撃・発覚",
-      meaning: "稲妻に打たれた塔は、当然だと思っていた土台が揺らぎ、隠れていた問題が表に出る瞬間を映します。",
+      meaning: "稲妻が塔を照らし、今まで見えなかったひびが浮かぶ。驚きが去ったあと、何が本当にあなたを支えていたのか見えてくる。",
       tone: "strain"
     },
     reversed: {
       keywords: "予兆・立て直し",
-      meaning: "崩れそうな箇所には気づいていても、大きく変わることへのためらいが残る状態です。",
+      meaning: "小さなひびには気づいていても、触れるのが怖いことはある。今なら、気になるところからひとつずつ手を入れられそうだ。",
       timeTone: "pause",
       tone: "strain"
     }
@@ -226,12 +226,12 @@ const arcana = [
     name: "星",
     upright: {
       keywords: "希望・回復",
-      meaning: "星明かりの下で水を注ぐ姿は、先に希望を見ながら、今あるものを静かに養う心を表します。",
+      meaning: "星の下で、人が水差しを傾け、乾いた土を潤している。遠い願いを見上げるあなたの手元でも、育ち始めているものがある。",
       tone: "open"
     },
     reversed: {
       keywords: "落胆・比較",
-      meaning: "思い描いた理想が遠く見え、手元にある良さや回復の兆しを受け取りにくくなっています。",
+      meaning: "遠くの光を見つめていると、足元の小さな芽を見落とすことがある。昨日より少し楽になったことを、ひとつ探してみて。",
       tone: "strain"
     }
   },
@@ -239,12 +239,12 @@ const arcana = [
     name: "月",
     upright: {
       keywords: "直感・不確かさ",
-      meaning: "月明かりに浮かぶ道の輪郭は曖昧です。直感が働く一方で、感じたことと事実が混ざりやすい札です。",
+      meaning: "月明かりの道では、見慣れたものの影まで深くなる。胸がざわめいたら、何を見て、何を想像したのか、そっとたどってみて。",
       tone: "pause"
     },
     reversed: {
       keywords: "判明・整理",
-      meaning: "曖昧だったものに輪郭が現れ、取り越し苦労と実際に確かめたいことが分かれ始める状態です。",
+      meaning: "薄明かりの中で、ぼんやりしていたものに輪郭が戻ってくる。気がかりのうち、ひとつはもう手放せるかもしれない。",
       tone: "open"
     }
   },
@@ -252,12 +252,12 @@ const arcana = [
     name: "太陽",
     upright: {
       keywords: "活力・歓喜",
-      meaning: "陽を浴びて駆ける子どもは、喜びや活力を隠す必要のない、のびやかな状態を表します。",
+      meaning: "陽を浴びた子どもは、両腕を大きく広げている。うれしいときは、あなたもその喜びを顔に出していい。",
       tone: "open"
     },
     reversed: {
       keywords: "空元気・小休止",
-      meaning: "明るくあろうとする気持ちが先に立ち、楽しさを自然に感じる余裕が薄れている状態です。",
+      meaning: "明るく振る舞おうとするほど、ほんとうの笑顔が遠くなる日もある。今日はあなたがほっとできる日陰を選んでいい。",
       tone: "strain"
     }
   },
@@ -265,12 +265,12 @@ const arcana = [
     name: "審判",
     upright: {
       keywords: "再起・応答",
-      meaning: "ラッパの音に応じて立ち上がる人々は、過去の経験を携えて再び呼びかけに応じる姿です。",
+      meaning: "ラッパの音に応えて、人々が顔を上げる。もう一度あなたを呼ぶものがあるなら、今だからこそ返せる答えがあるだろう。",
       tone: "open"
     },
     reversed: {
       keywords: "ためらい・自責",
-      meaning: "過去に受けた評価や後悔が残り、いま届いている呼びかけに応えにくい状態です。",
+      meaning: "前にうまくいかなかった記憶が、今の呼び声に重なっている。あの頃からあなたが変わったところを、ひとつ思い出して。",
       tone: "strain"
     }
   },
@@ -278,12 +278,12 @@ const arcana = [
     name: "世界",
     upright: {
       keywords: "完成・統合",
-      meaning: "輪の中で踊る姿は、別々に積み重ねてきたものがつながり、一つのまとまりに達する充実を表します。",
+      meaning: "輪の中で踊る人のように、あなたが重ねた歩みもひとつにつながろうとしている。ここまで来た喜びを、ゆっくり味わって。",
       tone: "open"
     },
     reversed: {
       keywords: "未完・足踏み",
-      meaning: "完成の輪を閉じるにはまだ何かが残り、一区切りつけたい気持ちとためらいが同居しています。",
+      meaning: "輪が閉じるまで、あと少しだけ間がある。何が整ったら晴れやかに終えられるか、その心残りに耳を傾けて。",
       tone: "pause"
     }
   }
@@ -322,11 +322,11 @@ function interpretPosition(cards, index, spread) {
     case 'advice':
       return reading.action;
     case 'remedy':
-      return `先ほどの「${cards[3].name}」が示したのは、こんな心配でした。${cards[3].reading.obstacle}${reading.action}`;
+      return `ひとつ前の「${cards[3].name}」を思い返してみて。${cards[3].reading.obstacle}そこに、この札がひとつの道を示している。${reading.action}`;
     case 'other':
-      return `相手の側から見ると、「${reading.feeling}」という気持ちに近いのかもしれません。`;
+      return `相手の側に立ってこの札を読むと、「${reading.feeling}」という声がそっと聞こえてくる。`;
     case 'self':
-      return `あなたの胸には「${reading.feeling}」という思いがあるのかもしれません。`;
+      return `あなたの胸にそっと問いかけてみて。「${reading.feeling}」という思いに、どこか心が重なるだろうか。`;
     default:
       return reading[role];
   }
@@ -349,10 +349,10 @@ function synthesizeReading(cards, spread, topic) {
   const scene = near.reading.scene;
   const openingTitle = love ? '恋のゆくえ' : '仕事と学びの兆し';
   const closingTitle = love ? 'この恋に向き合うあなたへ' : '次の一歩を選ぶあなたへ';
-  const background = `過去に出たのは${cardLabel(past)}です。${past.reading.past}現在を映すのは${cardLabel(present)}。${present.reading.present}`;
+  const background = `最初の${cardLabel(past)}に、これまでのあなたの姿が映る。${past.reading.past}今を照らすのは${cardLabel(present)}。${present.reading.present}`;
   const forecast = fourth
-    ? `近い未来には${cardLabel(near)}が出ています。${near.reading.near}`
-    : `近い未来の${cardLabel(near)}が示しているのは、${scene}です。`;
+    ? `少し先をのぞくと、そこには${cardLabel(near)}。${near.reading.near}`
+    : `近い未来に浮かぶのは、${scene}。${cardLabel(near)}が、そんな兆しを伝えている。`;
 
   const timeline = love ? loveTimeline : workTimeline;
   const turningPoint = timeline[past.timeTone][present.timeTone][near.timeTone];
@@ -361,10 +361,10 @@ function synthesizeReading(cards, spread, topic) {
     const otherNeed = other.reading.need;
     const ownNeed = self.reading.need;
     const bond = sharedNeeds[otherNeed][ownNeed] ?? sharedNeeds[ownNeed][otherNeed];
-    const opening = `${turningPoint}、${bond}${fourth.reading.step}ことが、${end.reading.direction}。`;
-    const feelings = `相手の気持ちに出た${cardLabel(other)}を言葉にするなら、「${other.reading.feeling}」。あなた自身を映す${cardLabel(self)}からは、「${self.reading.feeling}」という声が聞こえます。`;
-    const guidance = `そんな二人への助言に出たのは、${cardLabel(fourth)}です。${fourth.reading.action}`;
-    const outlook = `その先の二人を映すのは、中央の${cardLabel(end)}です。${end.reading.outlook}${lovePassage[near.tone][end.tone]}`;
+    const opening = `${turningPoint}、${bond}${fourth.reading.step}と、${end.reading.direction}。`;
+    const feelings = `相手の心を映す${cardLabel(other)}に耳を澄ますと、「${other.reading.feeling}」という声が聞こえてくる。あなたの心に出たのは${cardLabel(self)}。「${self.reading.feeling}」という言葉は、今のあなたにどう響くだろう。`;
+    const guidance = `そんな二人に、${cardLabel(fourth)}がそっと語りかける。${fourth.reading.action}`;
+    const outlook = `中央の${cardLabel(end)}に、この先の二人の姿が浮かぶ。${end.reading.outlook}${lovePassage[near.tone][end.tone]}`;
     return [
       [openingTitle, [opening]],
       ['七枚に映る、ふたりの心模様', [background, forecast, feelings]],
@@ -376,14 +376,14 @@ function synthesizeReading(cards, spread, topic) {
   let opening;
   if (fourth) {
     opening = fifth
-      ? `${turningPoint}は、${connectCaution(fourth.reading.caution)}、${fifth.reading.step}ところから始めてみましょう。`
-      : `${turningPoint}は、${fourth.reading.caution}よう気をつけてください。`;
-    explanation.push(`ここで気に留めたいのが、障害の位置に出た${cardLabel(fourth)}です。${fourth.reading.obstacle}`);
+      ? `${turningPoint}は、${connectCaution(fourth.reading.caution)}、${fifth.reading.step}ところから始めてみて。`
+      : `${turningPoint}は、${fourth.reading.caution}よう、心に留めておいて。`;
+    explanation.push(`ここで足元に目を向けて。行く手にあるものを映すのは、${cardLabel(fourth)}。${fourth.reading.obstacle}`);
   } else {
     opening = `${history}、${near.reading.near}`;
   }
   const guidance = fifth
-    ? `その壁を越える糸口として、最後に${cardLabel(fifth)}が出ました。${fifth.reading.action}`
+    ? `その壁を前にしたあなたへ、最後の${cardLabel(fifth)}が糸口を示している。${fifth.reading.action}`
     : present.reading.action;
   const reflection = love ? loveReflection : workReflection;
   return [

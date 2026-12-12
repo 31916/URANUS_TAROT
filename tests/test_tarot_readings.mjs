@@ -33,7 +33,12 @@ for (const [topic, spread, roles] of [
         });
         const sections = synthesizeReading(cards, spread, topic);
         assert.equal(sections.length, 3);
-        assert.doesNotMatch(sections.flat(2).join(''), /undefined|null/);
+        const narration = [
+          ...sections.flat(2),
+          ...cards.map((card, i) => card.meaning + interpretPosition(cards, i, spread)),
+        ].join('');
+        assert.doesNotMatch(narration, /undefined|null/);
+        assert.doesNotMatch(narration, /(?:です|でした|ています|ましょう|ません|でしょう|ください)[。！？]/);
       }
     }
   });
