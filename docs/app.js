@@ -408,20 +408,22 @@ async function choose(dial,cards,done){
  grid.className='grid';
  grid.inert=true;
  picks=Array(count).fill(null);
- let busy=false;
+ const transfers=cardTransfers(render);
+ let confirming=false;
  const confirm=button('決定',async()=>{
-  if(busy||!picks.every(Boolean))return;
-  busy=true;confirm.disabled=true;
+  if(confirming||!picks.every(Boolean))return;
+  const scene=pageMotion.signal;
+  confirming=true;render();
   try{
-   await loadReadings();
+   await Promise.all([transfers.finished(),loadReadings()]);
   }catch(error){
-   if(s.isConnected)room.querySelector('.hint').textContent=error.message;
+   if(!scene.aborted)room.querySelector('.hint').textContent=error.message;
    return;
   }finally{
-   busy=false;
-   confirm.disabled=false;
+   confirming=false;
+   if(!scene.aborted)render();
   }
-  if(!s.isConnected)return;
+  if(scene.aborted)return;
   rememberStep();reveal();
  });
  confirm.disabled=true;
@@ -435,29 +437,40 @@ async function choose(dial,cards,done){
   const takenIds=new Set(picks.filter(Boolean).map(p=>p.id));
   const filled=takenIds.size,firstEmpty=picks.indexOf(null);
   title.textContent='札を選んで並べる　'+filled+'／'+count;
-  confirm.disabled=busy||filled!==count;
+  confirm.disabled=confirming||filled!==count;
+  confirm.textContent=confirming?'確定中':'決定';
   slots.forEach((slot,i)=>{
    const pick=picks[i];
-   slot.disabled=!pick&&activeId===null;
-   slot.className='slot'+(pick?' back':i===firstEmpty?' target':'');
+   const arriving=pick&&transfers.pending.has(grid.children[deck.indexOf(pick.id)]);
+   slot.disabled=confirming||(!pick&&activeId===null);
+   slot.className='slot';
+   if(pick)slot.classList.add(arriving?'reserved':'back');
+   else if(i===firstEmpty)slot.classList.add('target');
    slot.classList.toggle('editing',!!pick&&pick.id===activeId);
-   slot.textContent=pick?'':i+1;
+   slot.textContent=pick&&!arriving?'':i+1;
    slot.style.transform='rotate('+(pick?pick.turns*180:0)+'deg)';
    slot.setAttribute('aria-label',(i+1)+'枚目'+(pick?'・'+(pick.reversed?'逆位置':'正位置'):'・空き'));
   });
   Array.from(grid.children).forEach((card,i)=>{
    const taken=takenIds.has(deck[i]);
-   card.disabled=taken||filled===count;
-   card.style.visibility=taken?'hidden':'visible';
+   const transfer=transfers.pending.get(card);
+   const waiting=transfer&&!transfer.animation;
+   card.disabled=confirming||taken||filled===count;
+   card.style.visibility=taken&&!waiting?'hidden':'visible';
   });
  }
- function place(id,index){
+ function place(id,index,source){
   picks[index]={id,reversed:false,turns:0};
-  activeId=id;render();
+  activeId=id;
+  if(source)transfers.add(source,slots[index]);
+  render();
  }
  function move(from,to){
   const pick=picks[from];
-  if(!pick)return;
+  if(!pick||from===to)return;
+  // A manual move supersedes the flight to the old slot, including a swap.
+  transfers.settle(grid.children[deck.indexOf(pick.id)]);
+  if(to!==null&&picks[to])transfers.settle(grid.children[deck.indexOf(picks[to].id)]);
   picks[from]=to===null?null:picks[to];
   if(to!==null)picks[to]=pick;
   activeId=to===null?(picks.find(Boolean)?.id??null):pick.id;
@@ -480,7 +493,7 @@ async function choose(dial,cards,done){
    frame=requestAnimationFrame(scrollEdge);
   }
   source.onpointerdown=e=>{
-   if(dragging||busy||!e.isPrimary||e.button!==0||!canStart())return;
+   if(dragging||confirming||!e.isPrimary||e.button!==0||!canStart())return;
    ignoreClick=false;dragging=true;
    origin={x:e.clientX,y:e.clientY,id:e.pointerId};
    signal=pageMotion.signal;
@@ -520,7 +533,7 @@ async function choose(dial,cards,done){
    if(!origin||origin.id!==e.pointerId)return;
    const dropped=ghost&&e.type==='pointerup';
    clearDrag();
-   if(dropped){
+   if(dropped&&!confirming){
     const hit=document.elementFromPoint(e.clientX,e.clientY);
     onDrop(slots.indexOf(hit),grid.contains(hit));
    }
@@ -529,7 +542,7 @@ async function choose(dial,cards,done){
  }
  slots.forEach((slot,i)=>{
   slot.onclick=()=>{
-   if(busy||dragging)return;
+   if(confirming||dragging)return;
    if(picks[i])turn(i);
    else{
     const from=picks.findIndex(p=>p&&p.id===activeId);
@@ -541,7 +554,7 @@ async function choose(dial,cards,done){
    else if(returned)move(i,null);
   });
   slot.onkeydown=e=>{
-   if(busy||!picks[i])return;
+   if(confirming||!picks[i])return;
    if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();move(i,null);}
    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();const dest=Math.max(0,Math.min(picks.length-1,i+(e.key==='ArrowLeft'?-1:1)));
@@ -550,13 +563,10 @@ async function choose(dial,cards,done){
   };
  });
  deck.forEach((id,i)=>{
-  const card=button('',async()=>{
+  const card=button('',()=>{
    const next=picks.indexOf(null);
-   if(busy||next<0)return;
-   busy=true;board.inert=true;grid.inert=true;
-   card.style.visibility='hidden';
-   if(!await travel(card,slots[next]))return;
-   busy=false;board.inert=false;grid.inert=false;place(id,next);
+   if(card.disabled||next<0)return;
+   place(id,next,card);
   },'back');
   enableDrag(card,()=>!card.disabled,()=>0,dest=>{
    if(dest<0||picks[dest])return;
@@ -606,21 +616,46 @@ function makeBoard(size,firstNumber=1){
  }
  return board;
 }
-async function travel(source,target){
+// Input reserves slots immediately. Only the visual trips wait for one another.
+function cardTransfers(render){
+ const pending=new Map();
+ let tail=Promise.resolve();
+ function add(source,target){
+  const scene=pageMotion.signal;
+  const transfer={animation:null};
+  pending.set(source,transfer);
+  tail=tail.then(async()=>{
+   if(scene.aborted||pending.get(source)!==transfer)return;
+   const animation=travel(source,target);
+   transfer.animation=animation;
+   try{
+    render();
+    await finishMotion([animation]);
+   }finally{
+    animation.effect.target.remove();
+    if(pending.get(source)===transfer)pending.delete(source);
+    if(!scene.aborted)render();
+   }
+  });
+ }
+ function settle(source){
+  const transfer=pending.get(source);
+  pending.delete(source);
+  transfer?.animation?.finish();
+ }
+ return {pending,add,settle,finished:()=>tail};
+}
+function travel(source,target){
  const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
  const card=document.createElement('div');card.className='back flying';
  Object.assign(card.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});
  const x=b.left+b.width/2-a.left-a.width/2,y=b.top+b.height/2-a.top-a.height/2;
  document.body.append(card);
- const flight=card.animate([
+ return card.animate([
   {transform:'none'},
   {transform:'translate('+x*.48+'px,'+(y*.5-18)+'px) rotate(-5deg) scale(1.12)',boxShadow:'0 16px 22px #15101dc0'},
-  {transform:'translate('+x+'px,'+y+'px) rotate(0deg) scale('+b.width/a.width+','+b.height/a.height+')'}
+  {transform:'translate('+x+'px,'+y+'px) rotate(0deg) scale('+target.offsetWidth/a.width+','+target.offsetHeight/a.height+')'}
  ],{duration:motionTime(620),easing:'cubic-bezier(.35,.02,.2,1)'});
- const arrived=await finishMotion([flight]);
- card.remove();
- if(arrived)target.style.visibility='visible';
- return arrived;
 }
 function printedCard(src,alt){
  const face=document.createElement('span');
@@ -681,13 +716,32 @@ function drawExtra(){
  const slot=board.firstElementChild;
  slot.setAttribute('aria-label',number+'枚目・空き');
  const grid=document.createElement('div');grid.className='grid';
- let selected=null,turns=0;
- function showOrientation(){
+ let selected=null,turns=0,confirming=false;
+ const transfers=cardTransfers(render);
+ function render(){
+  const arriving=selected&&transfers.pending.has(selected.card);
+  slot.className='slot '+(selected?(arriving?'reserved':'back'):'target');
+  slot.textContent=selected&&!arriving?'':number;
   slot.style.transform='rotate('+turns*180+'deg)';
-  slot.setAttribute('aria-label',(turns%2?'逆位置':'正位置')+'・タップで半回転');
+  slot.disabled=confirming||!selected;
+  if(selected)slot.setAttribute('aria-label',(turns%2?'逆位置':'正位置')+'・タップで半回転');
+  confirm.disabled=confirming||!selected;
+  confirm.textContent=confirming?'確定中':'決定';
+  for(const card of grid.children){
+   const transfer=transfers.pending.get(card);
+   const chosen=selected?.card===card;
+   card.disabled=confirming||chosen||!!transfer;
+   card.style.visibility=(transfer?transfer.animation:chosen)?'hidden':'visible';
+  }
  }
- slot.onclick=()=>{turns++;showOrientation();};
- const confirm=button('決定',()=>{
+ slot.onclick=()=>{turns++;render();};
+ const confirm=button('決定',async()=>{
+  if(confirming||!selected)return;
+  const scene=pageMotion.signal;
+  confirming=true;render();
+  await transfers.finished();
+  if(scene.aborted)return;
+  confirming=false;render();
   rememberStep();
   current=picks.length;
   picks.push({id:selected.id,turns,reversed:turns%2===1});
@@ -696,19 +750,10 @@ function drawExtra(){
  confirm.disabled=true;
  stage.append(board,rotationControls(confirm),grid);
  for(const id of remaining){
-  const card=button('',async()=>{
-   if(grid.inert)return;
-   grid.inert=true;
-   slot.disabled=true;confirm.disabled=true;
-   if(selected)selected.card.style.visibility='visible';
-   slot.className='slot target';slot.textContent=number;
-   slot.style.transform='none';
-   card.style.visibility='hidden';
-   if(!await travel(card,slot))return;
+  const card=button('',()=>{
+   if(card.disabled)return;
    selected={id,card};turns=0;
-   slot.className='slot back';slot.textContent='';
-   showOrientation();
-   slot.disabled=false;confirm.disabled=false;grid.inert=false;
+   transfers.add(card,slot);render();
    slot.focus({preventScroll:true});
   },'back');
   card.setAttribute('aria-label',(deck.indexOf(id)+1)+'番の札');grid.append(card);
