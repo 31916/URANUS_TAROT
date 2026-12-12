@@ -286,73 +286,86 @@ html:has(.reading-actions){scroll-padding-bottom:calc(10rem + env(safe-area-inse
 .stage > .summary-reading section:first-child p{font-size:1.12em;line-height:1.8}
 .result-original:target:not([hidden]){width:100%;cursor:zoom-out}
 
+/* Reserve the action bar's actual height, including optional-draw prompts.
+   Only the reading text needs to scroll when the screen is short. */
+body:has(.reading-cards){
+  height:100dvh;
+  grid-template-rows:auto minmax(0,1fr) auto;
+}
+#room:has(.stage > .reading-cards){
+  align-self:stretch;max-width:1360px;
+  display:grid;
+  grid-template-columns:minmax(0,37fr) minmax(0,63fr);
+  grid-template-rows:1fr auto auto minmax(0,auto) 1fr;
+  grid-template-areas:"cards ." "cards title" "cards hint" "cards text" "cards .";
+  column-gap:clamp(12px,2vw,30px);
+}
+#room:has(.stage > .reading-cards) > h1{grid-area:title}
+#room:has(.stage > .reading-cards) > .hint{grid-area:hint}
+.stage:has(> .reading-cards){display:contents}
 .reading-cards{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:clamp(12px,4vw,28px);
+  grid-area:cards;min-width:0;min-height:0;container-type:size;
+  display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,26px);
 }
 .reading-focus{display:none;position:relative;z-index:1;transform-origin:top left}
 .reading-slot{width:100%;min-width:0;aspect-ratio:10/17;transform-origin:top left}
 .reading-slot:empty{border:1px dashed #99ac9980;border-radius:3px}
+.reading-cards .board{
+  --map-card:min(30cqw,16svh,var(--row-limit,54cqh),180px);
+  width:100%;gap:clamp(4px,1vw,12px);
+  grid-template-columns:repeat(3,minmax(0,var(--map-card)));
+}
+.reading-cards .board:has(>:nth-child(4)):not(.n7){--row-limit:27cqh}
+.reading-cards .n7{
+  --hex-card:min(30cqw,12svh,calc((100cqh - 12px)/5.1),142px);
+  grid-template-columns:repeat(3,minmax(0,var(--hex-card)));gap:0 var(--hex-gap);
+}
 .stage:has(> .reading-cards) > article{
-  margin:clamp(8px,1.5svh,16px) 0;
-  padding-block:clamp(10px,1.8svh,20px);
-  line-height:1.7;
+  grid-area:text;align-self:start;min-height:0;max-height:100%;overflow:auto;
+  scrollbar-width:thin;scrollbar-color:#819b92 #102c34;
+  margin:0;padding-block:clamp(8px,1.8svh,20px);line-height:1.7;
 }
 .stage:has(> .reading-cards) article :is(h2,h3,p){margin-block:0 .35em}
 .stage:has(> .reading-cards) article > :last-child{margin-bottom:0}
-
-@media(max-width:519px), (max-width:639px) and (min-height:501px){
-  #room:has(.stage > .reading-cards){
-    display:flex;flex-wrap:wrap;justify-content:space-between;
-    gap:clamp(4px,1svh,10px) 6px;align-items:baseline;
-    padding-block:clamp(6px,1.4svh,12px);
-  }
-  #room:has(.stage > .reading-cards) > h1{margin:0 0 0 var(--reading-inset);word-break:keep-all}
-  #room:has(.stage > .reading-cards) > .hint{margin:0 var(--reading-inset);font-size:.85rem}
-  .stage:has(> .reading-cards){flex:0 0 100%}
-}
-@media(min-width:640px), (min-width:520px) and (max-height:500px){
-  #room:has(.stage > .reading-cards){
-    --spread-width:clamp(160px,37%,500px);
-    --reading-gap:clamp(12px,2vw,30px);
-    max-width:1360px;
-    align-self:center;
-  }
-  #room:has(.stage > .reading-cards) > :is(h1,.hint){
-    margin-inline-start:calc(var(--spread-width) + var(--reading-gap) + var(--reading-inset) + 1px);
-  }
-  .stage:has(> .reading-cards){
-    display:grid;
-    grid-template-columns:var(--spread-width) minmax(0,1fr);
-    gap:clamp(6px,1svh,12px) var(--reading-gap);
-    align-items:center;
-  }
-  .reading-cards{grid-area:1/1}
-  .reading-cards .board{
-    --map-card:clamp(46px,16svh,180px);
-    width:100%;gap:clamp(4px,1vw,12px);
-    grid-template-columns:repeat(3,minmax(0,var(--map-card)));
-  }
-  .reading-cards .n7{
-    --hex-card:min(12svh,10vw,142px);
-    gap:0 var(--hex-gap);
-    grid-template-columns:repeat(3,var(--hex-card));
-  }
-  .stage:has(> .reading-cards) > article{grid-column:2;margin:0}
-}
 @media(max-width:639px), (pointer:coarse) and (max-width:960px) and (max-height:500px){
-  .stage:has(> .reading-cards){animation:none}
-  .reading-cards{container-type:inline-size}
-  .reading-focus{display:block;flex:0 0 clamp(64px,min(34cqw,18svh),170px);aspect-ratio:10/17}
+  .reading-focus{display:block;flex:0 0 min(34cqw,55cqh,170px);aspect-ratio:10/17}
   .reading-cards .board{
-    --map-card:clamp(20px,min(13cqw,7svh),66px);
+    --map-card:min(13cqw,27cqh,66px);
     width:auto;grid-template-columns:repeat(3,var(--map-card));gap:4px;
   }
-  .reading-cards .n7{--map-card:clamp(18px,min(12cqw,5.2svh),58px);--hex-card:var(--map-card);--hex-gap:5px;gap:0 var(--hex-gap)}
+  .reading-cards .n7{--map-card:min(12cqw,calc((100cqh - 12px)/5.1),58px);--hex-card:var(--map-card);--hex-gap:5px;gap:0 var(--hex-gap)}
   .phrase{display:inline-block;max-width:100%;vertical-align:top;line-break:strict;word-break:auto-phrase;text-wrap:balance;overflow-wrap:anywhere}
   .stage > article p:has(.phrase){text-align:start}
+}
+@media(max-width:519px), (max-width:639px) and (min-height:501px){
+  #room:has(.stage > .reading-cards){
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto minmax(0,min(25svh,36%)) minmax(0,1fr);
+    grid-template-areas:"title hint" "cards cards" "text text";
+    align-items:baseline;gap:clamp(4px,1svh,9px) 4px;padding-block:clamp(5px,1svh,10px);
+  }
+  #room:has(.stage > .reading-cards) > h1{margin:0 0 0 var(--reading-inset);word-break:keep-all}
+  #room:has(.stage > .reading-cards) > .hint{margin:0 var(--reading-inset) 0 0;font-size:.83rem}
+  .reading-cards{align-self:stretch}
+}
+@media(max-width:374px) and (orientation:portrait){
+  #room:has(.stage > .reading-cards){
+    grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,min(23svh,32%)) minmax(0,1fr);
+    grid-template-areas:"title" "hint" "cards" "text";row-gap:3px;
+  }
+  #room:has(.stage > .reading-cards) > .hint{margin-inline-start:var(--reading-inset)}
+}
+@media(min-width:520px) and (max-height:500px){
+  #room:has(.stage > .reading-cards){
+    grid-template-columns:minmax(0,30fr) minmax(0,70fr);
+    grid-template-rows:auto minmax(0,1fr);
+    grid-template-areas:"title text" "cards text";gap:4px 12px;padding-block:5px;
+  }
+  #room:has(.stage > .reading-cards) > h1{margin:0;text-align:center;font-size:clamp(1rem,2.7vw,1.3rem);word-break:keep-all}
+  #room:has(.stage > .reading-cards) > .hint{grid-area:cards;align-self:end;justify-self:center;margin:0;font-size:.75rem;line-height:1.2}
+  .reading-cards{margin-bottom:1rem}
+  .stage:has(> .reading-cards) > article{padding:8px 14px;line-height:1.5}
+  .stage:has(> .reading-cards) article h2{font-size:1.2rem}
 }
 .stage > article > :first-child{margin-top:0}
 .stage > article > :last-child{margin-bottom:0}
@@ -413,12 +426,11 @@ html:has(.reading-actions){scroll-padding-bottom:calc(10rem + env(safe-area-inse
 /* Eight columns make three rows of cards. On short phones reserve their
    height before growing the five staggered rows of the hexagram. */
 @media(max-width:479px){
-  .edit-board.n7{--hex-card:clamp(24px,min(8svh,(100svh - 63vw - 277px) / 5.1),86px)}
+  .edit-board.n7{--hex-card:clamp(24px,min(8svh,(100svh - 63vw - 284px) / 5.1),86px)}
 }
 @media(max-width:639px) and (max-height:740px){
   header:has(.reading-nav:not([hidden])),footer{padding-block:4px}
-  #room:has(.stage > .reading-cards){padding-block:4px}
-  .stage:has(> .reading-cards) > article{margin-block:5px;padding-block:8px;line-height:1.6}
+  .stage:has(> .reading-cards) > article{padding-block:8px;line-height:1.6}
 }
 
 @media(max-height:500px){
@@ -478,6 +490,12 @@ html:has(.reading-actions){scroll-padding-bottom:calc(10rem + env(safe-area-inse
 }
 
 .extra-draw .edit-board{grid-template-columns:minmax(0,clamp(48px,15svh,150px))}
+@media(max-width:479px) and (max-height:600px){
+  .extra-draw .edit-board{grid-template-columns:minmax(0,12svh)}
+}
+@media(min-width:520px) and (max-height:350px){
+  .stage:not(:has(.edit-board)) .dial{height:clamp(110px,65svh - 65px,150px)}
+}
 .extra-draw .back,.extra-draw .back:active{cursor:pointer;touch-action:manipulation}
 
 .edit-board .drop-target{outline:2px solid #ead49d;outline-offset:3px}

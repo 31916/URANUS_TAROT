@@ -713,16 +713,11 @@ function printedCard(src,alt){
  face.append(image);
  return face;
 }
-function cardBounds(element,galleryBounds){
- const rect=element.getBoundingClientRect();
- return {x:rect.left-galleryBounds.left,y:rect.top-galleryBounds.top,width:rect.width};
-}
 function readingPositions(){
  const focus=room.querySelector('.reading-focus');
  if(!focus?.firstElementChild||motionPreference.matches)return [];
- const gallery=focus.parentElement,bounds=gallery.getBoundingClientRect();
- return Array.from(gallery.querySelector('.board').children,slot=>
-  cardBounds(slot.firstElementChild?slot:focus,bounds));
+ const board=focus.parentElement.querySelector('.board');
+ return Array.from(board.children,slot=>(slot.firstElementChild?slot:focus).getBoundingClientRect());
 }
 function readingGallery(stage,cards,previousPositions){
  const gallery=document.createElement('div');gallery.className='reading-cards';
@@ -755,10 +750,9 @@ function readingGallery(stage,cards,previousPositions){
  }
  placeCard();
  if(focus.contains(flip)&&!motionPreference.matches){
-  const bounds=gallery.getBoundingClientRect();
   Array.from(board.children).forEach((slot,i)=>{
    const target=slot===origin?focus:slot;
-   const from=previousPositions[i]??cardBounds(slot,bounds),to=cardBounds(target,bounds);
+   const from=previousPositions[i]??slot.getBoundingClientRect(),to=target.getBoundingClientRect();
    const x=from.x-to.x,y=from.y-to.y;
    if(Math.abs(x)+Math.abs(y)+Math.abs(from.width-to.width)<1)return;
    moving.push(target.animate([
@@ -781,7 +775,9 @@ function reveal(){
  const cards=picks.map(pick=>readCard(pick,topic));
  const {name,sign,keywords,meaning}=cards[current];
  const article=document.createElement('article');
- article.innerHTML='<h2>'+name+' <small>'+sign+'</small></h2>';
+ article.tabIndex=0;
+ article.setAttribute('aria-labelledby','reading-card-title');
+ article.innerHTML='<h2 id="reading-card-title">'+name+' <small>'+sign+'</small></h2>';
  const section=document.createElement('section');
  section.className='meaning';
  section.innerHTML='<h3>'+sign+'の意味</h3><p>重要ワード　'+keywords+'</p><p>'+meaning+'</p>';
