@@ -17,7 +17,7 @@ function loadReadings(){
    script.onerror=()=>{
     script.remove();
     readingRequest=null;
-    reject(new Error('鑑定文を読み込めませんでした。もう一度「決定」を押してください。'));
+    reject(new Error('鑑定文を読み込めませんでした。もう一度お試しください。'));
    };
    document.head.append(script);
   });
@@ -66,14 +66,19 @@ async function finishMotion(animations){
 function button(label,action,cls=''){
  const b=document.createElement('button'); b.textContent=label; b.className=cls; b.onclick=action; return b;
 }
-function rotationControls(confirm){
- const controls=document.createElement('div');
- controls.className='controls';
- const guide=document.createElement('div');
+function readingActions(open,skip,label='次の札を開く'){
+ const row=document.createElement('fieldset');
+ row.className='reading-actions';
+ row.setAttribute('aria-label','鑑定の操作');
+ row.append(button(label,open));
+ if(skip)row.append(button('最終的な結果までスキップ',skip,'skip'));
+ return row;
+}
+function rotationGuide(){
+ const guide=document.createElement('span');
  guide.className='gesture-guide';
  guide.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 13-4l3 2m0-5v5h-5M20 14a8 8 0 0 1-13 4l-3-2m0 5v-5h5"/></svg><span>1回タップで上下反転</span>';
- controls.append(guide,confirm);
- return controls;
+ return guide;
 }
 function screen(title,hint=''){
  leavePage();
@@ -419,24 +424,26 @@ async function choose(dial,cards,done){
  picks=Array(count).fill(null);
  const transfers=cardTransfers(render);
  let confirming=false;
- const confirm=button('決定',async()=>{
+ const actions=readingActions(()=>finish(reveal),()=>finish(summary));
+ async function finish(destination){
   if(confirming||!picks.every(Boolean))return;
   const scene=pageMotion.signal;
   confirming=true;render();
   try{
    await Promise.all([transfers.finished(),loadReadings()]);
   }catch(error){
-   if(!scene.aborted)room.querySelector('.hint').textContent=error.message;
+   if(!scene.aborted)room.querySelector('.hint').firstChild.textContent=error.message;
    return;
   }finally{
    confirming=false;
    if(!scene.aborted)render();
   }
   if(scene.aborted)return;
-  rememberStep();reveal();
- });
- confirm.disabled=true;
- s.append(board,rotationControls(confirm),grid);
+  rememberStep();destination();
+ }
+ actions.disabled=true;
+ room.querySelector('.hint').append(rotationGuide());
+ s.append(board,grid,actions);
  const slots=Array.from(board.children);
  let activeId=null;
  function turn(i){
@@ -447,8 +454,7 @@ async function choose(dial,cards,done){
   const takenCards=new Set(picks.filter(Boolean));
   const filled=takenCards.size,firstEmpty=picks.indexOf(null);
   title.textContent='札を選んで並べる　'+filled+'／'+count;
-  confirm.disabled=confirming||filled!==count;
-  confirm.textContent=confirming?'確定中':'決定';
+  actions.disabled=confirming||filled!==count;
   slots.forEach((slot,i)=>{
    const pick=picks[i];
    const arriving=pick&&transfers.has(grid.children[deck.indexOf(pick)]);
@@ -699,14 +705,15 @@ function reveal(){
  article.append(section);
  article.insertAdjacentHTML('beforeend','<h3>'+topic+'についての読み</h3><p>'+interpretPosition(cards,current,count,topic)+'</p>');
  s.append(article);
+ const finishReading=()=>{rememberStep();summary();};
  if(count===3&&current===picks.length-1&&picks.length<5){
   const q=document.createElement('h2');
   q.textContent=current===2?'今、何が壁になっているのか、カードに聞いてみますか？':'その壁を越えるヒントも、カードに聞いてみますか？';
-  s.append(q,button((picks.length+1)+'枚目を引く',drawExtra),button('ここまでで総合鑑定を読む',summary));
+  s.append(q,readingActions(drawExtra,finishReading,(picks.length+1)+'枚目を引く'));
  }else if(current===picks.length-1){
-  s.append(button('総合鑑定を読む',summary));
+  s.append(readingActions(finishReading,null,'総合鑑定を読む'));
  }else{
-  s.append(button('次の札を開く',()=>{rememberStep();current++;reveal();}),button('最終的な結果までスキップ',summary,'skip'));
+  s.append(readingActions(()=>{rememberStep();current++;reveal();},finishReading));
  }
 }
 function drawExtra(){
@@ -729,8 +736,7 @@ function drawExtra(){
   slot.style.transform='rotate('+(pick?pick.turns*180:0)+'deg)';
   slot.disabled=confirming||!selected;
   if(pick)slot.setAttribute('aria-label',(pick.reversed?'逆位置':'正位置')+'・タップで半回転');
-  confirm.disabled=confirming||!selected;
-  confirm.textContent=confirming?'確定中':'決定';
+  actions.disabled=confirming||!selected;
   for(const card of grid.children){
    const taken=selected?.card===card||transfers.has(card);
    card.disabled=confirming||taken;
@@ -738,7 +744,8 @@ function drawExtra(){
   }
  }
  slot.onclick=()=>{turnDeckCard(selected.index);render();};
- const confirm=button('決定',async()=>{
+ const actions=readingActions(()=>finish(reveal),()=>finish(summary));
+ async function finish(destination){
   if(confirming||!selected)return;
   const scene=pageMotion.signal;
   confirming=true;render();
@@ -748,10 +755,11 @@ function drawExtra(){
   rememberStep();
   current=picks.length;
   picks.push(deck[selected.index]);
-  reveal();
- });
- confirm.disabled=true;
- stage.append(board,rotationControls(confirm),grid);
+  destination();
+ }
+ actions.disabled=true;
+ room.querySelector('.hint').append(rotationGuide());
+ stage.append(board,grid,actions);
  for(const entry of remaining){
   const index=deck.indexOf(entry);
   const card=button('',()=>{
@@ -764,7 +772,6 @@ function drawExtra(){
  }
 }
 function summary(){
- rememberStep();
  const s=screen('総合鑑定',topic+'　／　'+picks.length+'枚引き');
  const cards=picks.map(pick=>readCard(pick,topic));
  const sections=synthesizeReading(cards,count,topic);
