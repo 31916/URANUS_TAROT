@@ -75,12 +75,12 @@ async function finishMotion(animations){
 function button(label,action,cls=''){
  const b=document.createElement('button'); b.textContent=label; b.className=cls; b.onclick=action; return b;
 }
-function readingActions(next,skip,extraLabel){
+function readingActions(next,skip,label='次の札を開く',actionClass='next-action'){
  const row=document.createElement('fieldset');
  row.className='reading-actions';
  row.setAttribute('aria-label','鑑定の操作');
- if(next)row.append(button(extraLabel||'次の札を開く',next,extraLabel?'extra-action':'next-action'));
- row.append(button('最終的な結果までスキップ',skip,'skip'));
+ row.append(button(label,next,actionClass));
+ if(skip)row.append(button('最終的な結果までスキップ',skip,'skip'));
  bottomBar.prepend(row);
  return row;
 }
@@ -793,9 +793,9 @@ function reveal(){
   const q=document.createElement('h2');
   q.textContent=current===2?'今、何が壁になっているのか、カードに聞いてみますか？':'その壁を越えるヒントも、カードに聞いてみますか？';
   markPhrases(q);
-  readingActions(drawExtra,finishReading,(picks.length+1)+'枚目を引く').prepend(q);
+  readingActions(drawExtra,finishReading,(picks.length+1)+'枚目を引く','extra-action').prepend(q);
  }else if(current===picks.length-1){
-  readingActions(null,finishReading);
+  readingActions(finishReading,null,'最終結果へ');
  }else{
   readingActions(()=>{rememberStep(reveal);current++;reveal();},finishReading);
  }
@@ -916,11 +916,13 @@ setupIntroduction();
 function addShareControls(stage,cards,sections,key){
  const link=new URL('https://31916.ch/URANUS_TAROT/');
  link.searchParams.set('r',key);
- const message='天王星の占い室で占った結果はこちらです。';
- const caption=message+'\n'+link.href;
- const status=document.createElement('p');
+ const caption='天王星の占い室（'+link.href+'）で占った結果はこちらです。';
+ const status=document.createElement('span');
  status.className='share-status';status.setAttribute('role','status');
- status.textContent='共有画像を作成中…';
+ function showStatus(copied,label){
+  const path=copied?'m4 12 5 5L20 6':'m6 6 12 12M18 6 6 18';
+  status.innerHTML='<svg viewBox="0 0 24 24" role="img"><title>'+label+'</title><path d="'+path+'"/></svg>';
+ }
 
  const preview=new Image();
  preview.className='result-preview';
@@ -939,24 +941,20 @@ function addShareControls(stage,cards,sections,key){
   return new Promise((resolve,reject)=>{
    const reader=new FileReader();
    reader.onload=()=>{
-    const html='<p>'+message+'<br><a href="'+link.href+'">'+link.href+'</a></p>'+
-     '<p><img src="'+reader.result+'" alt="タロットの総合鑑定"></p>';
+    const anchor='<a href="'+link.href+'">'+link.href+'</a>';
+    const html='<p>'+caption.replace(link.href,anchor)+'</p><p><img src="'+reader.result+'" alt=""></p>';
     resolve(new Blob([html],{type:'text/html'}));
    };
    reader.onerror=()=>reject(reader.error);
    reader.readAsDataURL(png);
   });
  }
- const captionField=document.createElement('textarea');
- captionField.className='share-caption';captionField.hidden=true;captionField.readOnly=true;
- captionField.setAttribute('aria-label','SNSの投稿文');captionField.rows=3;
- captionField.value=caption;captionField.onfocus=()=>captionField.select();
  const share=button('SNSに共有',async()=>{
-  captionField.hidden=false;
   if(!navigator.clipboard?.write||!window.ClipboardItem){
-   status.textContent='このブラウザーでは投稿文と画像をまとめてコピーできません。';
+   showStatus(false,'クリップボード非対応');
    return;
   }
+  status.replaceChildren();
   share.disabled=true;
   try{
    const post=new ClipboardItem({
@@ -965,22 +963,20 @@ function addShareControls(stage,cards,sections,key){
     'image/png':png
    },{presentationStyle:'inline'});
    await navigator.clipboard.write([post]);
-   const linux=/Linux/i.test(navigator.platform)&&!/Android/i.test(navigator.userAgent);
-   status.textContent='投稿文と画像をまとめてコピーしました。'+(linux
-    ?'画像だけ貼り付いたときは、同じ投稿欄で Ctrl＋Shift＋V をお試しください。'
-    :'SNSの投稿欄に貼り付けてください。');
+   showStatus(true,'コピー完了');
   }catch{
-   status.textContent='コピーできませんでした。ブラウザーのクリップボード設定を確認して、もう一度お試しください。';
+   showStatus(false,'コピー失敗');
   }finally{
-   markPhrases(status);
    share.disabled=false;
   }
  });
  const actions=document.createElement('div');
  actions.className='result-actions';
- actions.append(share,button('もう一度占う',start));
+ const shareControl=document.createElement('div');shareControl.className='share-control';
+ shareControl.append(share,status);
+ actions.append(shareControl,button('もう一度占う',start));
  share.disabled=true;
- stage.append(actions,status,captionField,original);
+ stage.append(actions,original);
  const scene=pageMotion.signal;
  loadScript(sources.image).then(()=>{
   if(!scene.aborted)return makeResultImage(cards,sections);
@@ -990,15 +986,11 @@ function addShareControls(stage,cards,sections,key){
   const url=URL.createObjectURL(blob);
   preview.src=url;
   original.hidden=false;share.disabled=false;
-  status.textContent='';
   if(enlarged)preview.decode().then(()=>{
    if(!scene.aborted)original.scrollIntoView({block:'start'});
   }).catch(()=>{});
   scene.addEventListener('abort',()=>URL.revokeObjectURL(url),{once:true});
  }).catch(()=>{
-  if(!scene.aborted){
-   status.textContent='共有画像を作成できませんでした。ページを再読み込みして、もう一度お試しください。';
-   markPhrases(status);
-  }
+  if(!scene.aborted)showStatus(false,'共有画像の作成失敗');
  });
 }
