@@ -75,22 +75,21 @@ async function finishMotion(animations){
 function button(label,action,cls=''){
  const b=document.createElement('button'); b.textContent=label; b.className=cls; b.onclick=action; return b;
 }
-function readingActions(next,skip,label='次の札を開く',actionClass='next-action'){
+function readingActions(next,label='次の札を開く',actionClass='next-action'){
  const row=document.createElement('fieldset');
  row.className='reading-actions';
  row.setAttribute('aria-label','鑑定の操作');
  row.append(button(label,next,actionClass));
- if(skip)row.append(button('最終的な結果までスキップ',skip,'skip'));
  bottomBar.prepend(row);
  return row;
 }
 function selectionControls(render,commit){
  const transfers=cardTransfers(render);
- const actions=readingActions(()=>finish(reveal),()=>finish(summary));
+ const actions=readingActions(finish);
  const controls={actions,transfers,busy:false};
  actions.disabled=true;
  room.querySelector('.hint').append(rotationGuide());
- async function finish(destination){
+ async function finish(){
   if(actions.disabled)return;
   const scene=pageMotion.signal;
   controls.busy=true;render();
@@ -106,7 +105,7 @@ function selectionControls(render,commit){
   if(scene.aborted)return;
   rememberStep();
   if(commit)commit();
-  destination();
+  reveal();
  }
  return controls;
 }
@@ -793,11 +792,13 @@ function reveal(){
   const q=document.createElement('h2');
   q.textContent=current===2?'今、何が壁になっているのか、もう一枚に尋ねてみる？':'その壁を越える糸口も、もう一枚に尋ねてみる？';
   markPhrases(q);
-  readingActions(drawExtra,finishReading,(picks.length+1)+'枚目を引く','extra-action').prepend(q);
+  const actions=readingActions(drawExtra,(picks.length+1)+'枚目を引く','extra-action');
+  actions.prepend(q);
+  actions.append(button('占い結果へ',finishReading,'result-action'));
  }else if(current===picks.length-1){
-  readingActions(finishReading,null,'最終結果へ');
+  readingActions(finishReading,'最終結果へ');
  }else{
-  readingActions(()=>{rememberStep(reveal);current++;reveal();},finishReading);
+  readingActions(()=>{rememberStep(reveal);current++;reveal();});
  }
  readingGallery(s,cards,previousPositions);
 }
