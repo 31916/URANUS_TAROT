@@ -115,7 +115,7 @@ function start(){
  topic=null; deck=[]; picks=[]; count=3; current=0;
  const stage=screen('何を占いますか','心に浮かんだ悩みをひとつ選んでください。');
  stage.className='choices';
- for(const [i,t] of ['仕事・勉強','恋愛'].entries()){
+ for(const [i,t] of ['仕事・学業','恋愛'].entries()){
   const b=button(t,()=>{rememberStep();topic=t; t==='恋愛'?spread():shuffle();});
   const id=[9,6][i];
   const img=new Image();img.alt='';
@@ -770,83 +770,178 @@ function summary(){
   for(const line of body){const p=document.createElement('p');p.textContent=line;a.append(p);}
  }
  s.append(a);
- addShareControls(s,cards,sections.flatMap(([heading,body])=>[heading,...body]));
- s.append(button('もう一度占う',start));
+ addShareControls(s,cards,sections);
 }
 document.querySelector('#previous-step').onclick=previousStep;
 document.querySelector('#first-step').onclick=start;
 start();
 setupIntroduction();
 
-function addShareControls(stage,cards,paragraphs){
+function addShareControls(stage,cards,sections){
  const title=topic+'の総合鑑定';
+ const site='https://31916.ch/URANUS_TAROT/';
+ const caption='天王星の占い室（'+site+'）で占った結果はこちらです。';
  const status=document.createElement('p');
- status.setAttribute('role','status');
+ status.className='share-status';status.setAttribute('role','status');
+ status.textContent='共有画像を作成中…';
+
  const preview=new Image();
  preview.className='result-preview';
- preview.alt='選んだカードの配置と向き、総合鑑定全文を収めた共有用画像';
+ preview.alt='選んだカードの配置と向き、総合鑑定の全文';
+ const original=document.createElement('a');
+ original.className='result-original';original.hidden=true;
+ original.target='_blank';original.rel='noopener';
+ original.setAttribute('aria-label','共有画像を別のタブで開く');
+ original.append(preview);
+
+ let png;
  const download=document.createElement('a');
- download.hidden=true;
- download.download='天王星の占い室-'+topic+'.png';
+ download.hidden=true;download.download='天王星の占い室-'+topic+'.png';
  const save=button('画像を保存',()=>download.click());
- const share=button('SNSに共有',async()=>{
-  if(!navigator.canShare?.({files:[file]})){
-   download.click();status.textContent='保存した画像をSNSの投稿に添付してください。';return;
+ const options=document.createElement('div');
+ options.hidden=true;options.className='paste-options';
+ const captionField=document.createElement('textarea');
+ captionField.readOnly=true;captionField.rows=2;captionField.value=caption;
+ captionField.setAttribute('aria-label','リンク付きの投稿文');
+
+ async function copyImage(withCaption){
+  options.hidden=false;
+  try{
+   if(!navigator.clipboard?.write||!window.ClipboardItem)throw new Error('Image clipboard unavailable');
+   const formats=withCaption?{
+    'text/html':richPost(),
+    'image/png':png,
+    'text/plain':new Blob([caption],{type:'text/plain'})
+   }:{'image/png':png};
+   await navigator.clipboard.write([new ClipboardItem(formats)]);
+   status.textContent=withCaption
+    ?'画像と投稿文をコピーしました。SNSの投稿欄に貼り付けてください。片方だけ貼り付いた場合は、もう片方を下のボタンでコピーできます。'
+    :'画像をコピーしました。SNSの投稿欄に貼り付けてください。';
+  }catch{
+   status.textContent='画像をコピーできませんでした。「画像を保存」で投稿に添付し、下の投稿文をコピーしてください。';
   }
-  try{await navigator.share({files:[file],title});}
-  catch(error){if(error.name!=='AbortError')status.textContent='「画像を保存」から保存して投稿できます。';}
- });
- const actions=document.createElement('div');
- actions.hidden=true;actions.append(share,save,download);
- stage.append(preview,actions,status);
- let file;
- makeResultImage(title,cards,paragraphs).then(blob=>{
-  if(!stage.isConnected)return;
-  file=new File([blob],download.download,{type:'image/png'});
-  const url=URL.createObjectURL(blob);
-  preview.src=url;download.href=url;actions.hidden=false;
-  const cleanup=new MutationObserver(()=>{
-   if(!stage.isConnected){URL.revokeObjectURL(url);cleanup.disconnect();}
+ }
+ function richPost(){
+  // An embedded image keeps the rich paste independent of this page's blob URL.
+  return new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>{
+    const link='<a href="'+site+'">'+site+'</a>';
+    const html='<p>'+caption.replace(site,link)+'</p>'+
+     '<p><img src="'+reader.result+'" alt="タロットの総合鑑定"></p>';
+    resolve(new Blob([html],{type:'text/html'}));
+   };
+   reader.onerror=()=>reject(reader.error);
+   reader.readAsDataURL(png);
   });
-  cleanup.observe(room,{childList:true});
- }).catch(()=>{status.textContent='共有画像を作成できませんでした。ページを開き直してお試しください。';});
+ }
+ const share=button('SNSに共有',()=>copyImage(true));
+ const copyText=button('投稿文をコピー',async()=>{
+  try{
+   await navigator.clipboard.writeText(caption);
+   status.textContent='投稿文をコピーしました。SNSの投稿欄に貼り付けてください。';
+  }catch{
+   captionField.focus();captionField.select();
+   status.textContent='投稿文を選択しました。端末のコピー操作でコピーしてください。';
+  }
+ });
+ options.append(captionField,button('画像だけコピー',()=>copyImage(false)),copyText);
+ const actions=document.createElement('div');
+ actions.className='result-actions';
+ actions.append(share,save,button('もう一度占う',start),download);
+ share.disabled=save.disabled=true;
+ stage.append(actions,status,options,original);
+ const scene=pageMotion.signal;
+ makeResultImage(title,cards,sections).then(blob=>{
+  if(scene.aborted)return;
+  png=blob;
+  const url=URL.createObjectURL(blob);
+  preview.src=url;original.href=url;download.href=url;
+  original.hidden=false;share.disabled=save.disabled=false;
+  status.textContent='';
+  scene.addEventListener('abort',()=>URL.revokeObjectURL(url),{once:true});
+ }).catch(()=>{
+  if(!scene.aborted)status.textContent='共有画像を作成できませんでした。一つ前に戻り、総合鑑定をもう一度開いてください。';
+ });
 }
 
-async function makeResultImage(title,cards,paragraphs){
+function imageTextLines(ctx,text,width){
+ const letters=Array.from(text),lines=[];
+ const opening='「『（【〈《',closing='、。，．？！：；」』）】〉》';
+ for(let start=0;start<letters.length;){
+  let end=start+1;
+  while(end<letters.length&&ctx.measureText(letters.slice(start,end+1).join('')).width<=width)end++;
+  while(end>start+1&&end<letters.length&&(opening.includes(letters[end-1])||closing.includes(letters[end])))end--;
+  lines.push(letters.slice(start,end).join(''));
+  start=end;
+ }
+ return lines;
+}
+
+async function makeResultImage(title,cards,sections){
  const images=await Promise.all(cards.map(async card=>{
   const image=new Image();image.src='cards/'+card.id+'.webp';await image.decode();return image;
  }));
  const canvas=document.createElement('canvas');
- canvas.width=1080;
- const ctx=canvas.getContext('2d');
- const font='28px sans-serif';
- ctx.font=font;
- const lines=[];
- for(const paragraph of paragraphs){
-  let line='';
-  for(const letter of paragraph){
-   if(line&&ctx.measureText(line+letter).width>940){lines.push(line);line='';}
-   line+=letter;
-  }
-  lines.push(line,'');
- }
+ const width=canvas.width=1080,margin=48;
+ const ctx=canvas.getContext('2d',{alpha:false});
+ const serif='Georgia,"Yu Mincho","Hiragino Mincho ProN",serif';
+ const sans='"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
+ const bodyFont='48px '+sans,lineHeight=70;
  const seven=cards.length===7;
- const locations=seven?[[0,0],[1,3],[-1,3],[0,4],[-1,1],[1,1],[0,2]]:[[-1,0],[0,0],[1,0],[-1,2],[0,2]];
- const bodyTop=seven?1110:cards.length>3?888:548;
- canvas.height=bodyTop+lines.length*43+45;
- ctx.fillStyle='#102c34';ctx.fillRect(0,0,canvas.width,canvas.height);
- ctx.fillStyle='#d9be91';ctx.font='25px serif';ctx.fillText('天王星の占い室',68,56);
- ctx.font='42px serif';ctx.fillStyle='#fff0da';ctx.fillText(title+'　／　'+cards.length+'枚引き',68,121);
- cards.forEach((card,i)=>{
-  const x=540+locations[i][0]*310,y=180+locations[i][1]*170;
-  const w=seven?90:142,h=w*1.72;
-  ctx.save();ctx.translate(x,y+h/2);if(card.reversed)ctx.rotate(Math.PI);
-  ctx.drawImage(images[i],-w/2,-h/2,w,h);ctx.restore();
-  ctx.textAlign='center';ctx.font='23px sans-serif';ctx.fillStyle='#dec39b';
-  ctx.fillText((i+1)+'　'+positionName(i,seven?7:3),x,y+h+29);
-  ctx.fillStyle='#fff0da';ctx.fillText(card.name+'・'+card.sign,x,y+h+59);
+ const positions=seven?[[1,0],[2,3],[0,3],[1,4],[0,1],[2,1],[1,2]]:[[0,0],[1,0],[2,0],[0,1],[1,1]];
+ const cardWidth=seven?260:282,cardHeight=Math.round(cardWidth*1.73);
+ const columnWidth=(width-2*margin)/3;
+ const cardTop=216,captionHeight=92;
+ const stepY=(cardHeight+captionHeight+40)/(seven?2:1);
+ const lastRow=Math.max(...positions.slice(0,cards.length).map(([,row])=>row));
+ const paperTop=Math.ceil(cardTop+lastRow*stepY+cardHeight+captionHeight+36);
+
+ ctx.font=bodyFont;
+ let y=paperTop+50;
+ const blocks=sections.map(([heading,body])=>{
+  const headingY=y;y+=86;
+  const paragraphs=body.map(paragraph=>{
+   const top=y,lines=imageTextLines(ctx,paragraph,width-2*margin);
+   y+=lines.length*lineHeight+24;
+   return {top,lines};
+  });
+  y+=36;
+  return {heading,headingY,paragraphs};
  });
- ctx.textAlign='left';ctx.font=font;
- lines.forEach((line,i)=>ctx.fillText(line,68,bodyTop+i*43));
+ canvas.height=Math.ceil(y);
+ ctx.textBaseline='top';
+ ctx.imageSmoothingQuality='high';
+ const sky=ctx.createLinearGradient(0,0,width,0);
+ sky.addColorStop(0,'#1c4146');sky.addColorStop(1,'#0a232d');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,width,paperTop);
+ ctx.fillStyle='#dfc695';ctx.font='36px '+serif;ctx.fillText('天王星の占い室',margin,35);
+ ctx.textAlign='right';ctx.font='36px '+sans;ctx.fillText(cards.length+'枚引き',width-margin,35);
+ ctx.textAlign='left';ctx.font='bold 62px '+serif;ctx.fillStyle='#fff6e7';ctx.fillText(title,margin,95);
+ ctx.fillStyle='#a89269';ctx.fillRect(margin,178,width-2*margin,2);
+
+ cards.forEach((card,i)=>{
+  const [col,row]=positions[i];
+  const x=margin+(col+.5)*columnWidth,top=cardTop+row*stepY;
+  const image=images[i],scale=Math.min(cardWidth/image.naturalWidth,cardHeight/image.naturalHeight);
+  const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
+  ctx.save();ctx.translate(x,top+cardHeight/2);
+  if(card.reversed)ctx.rotate(Math.PI);
+  ctx.fillStyle='#efdfbd';ctx.fillRect(-w/2-2,-h/2-2,w+4,h+4);
+  ctx.drawImage(image,-w/2,-h/2,w,h);ctx.restore();
+  ctx.textAlign='center';ctx.font='32px '+sans;ctx.fillStyle='#e5cfa7';
+  ctx.fillText((i+1)+'　'+positionName(i,seven?7:3),x,top+cardHeight+12,columnWidth-8);
+  ctx.font='bold 34px '+serif;ctx.fillStyle='#fff6e7';
+  ctx.fillText(card.name+'・'+card.sign,x,top+cardHeight+53,columnWidth-8);
+ });
+ ctx.textAlign='left';ctx.fillStyle='#f5efe3';ctx.fillRect(0,paperTop,width,canvas.height-paperTop);
+ for(const {heading,headingY,paragraphs} of blocks){
+  ctx.fillStyle='#b89a62';ctx.fillRect(margin,headingY-16,width-2*margin,2);
+  ctx.font='bold 54px '+serif;ctx.fillStyle='#163b40';ctx.fillText(heading,margin,headingY);
+  ctx.font=bodyFont;ctx.fillStyle='#1d302f';
+  for(const {top,lines} of paragraphs){
+   lines.forEach((line,i)=>ctx.fillText(line,margin,top+i*lineHeight));
+  }
+ }
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG encoding failed')),'image/png'));
 }

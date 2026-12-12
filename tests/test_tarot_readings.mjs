@@ -9,7 +9,7 @@ const { readCard, positionName, interpretPosition, synthesizeReading } = runInNe
 );
 
 for (const [topic, spread, roles] of [
-  ['仕事・勉強', 3, ['past', 'present', 'near', 'obstacle', 'action']],
+  ['仕事・学業', 3, ['past', 'present', 'near', 'obstacle', 'action']],
   ['恋愛', 3, ['past', 'present', 'near', 'obstacle', 'action']],
   ['恋愛', 7, ['past', 'present', 'near', 'action', 'feeling', 'feeling', 'outlook']],
 ]) {
@@ -55,7 +55,7 @@ test('each included position and orientation contributes to the opening, includi
 });
 
 test('mixed draws retain the selected cards at every length and the summary stays readable', () => {
-  for (const topic of ['恋愛', '仕事・勉強']) {
+  for (const topic of ['恋愛', '仕事・学業']) {
     for (const length of topic === '恋愛' ? [3, 4, 5, 7] : [3, 4, 5]) {
       const spread = length === 7 ? 7 : 3;
       for (let first = 0; first < 22; first++) {
