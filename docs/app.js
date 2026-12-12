@@ -914,9 +914,6 @@ openFromAddress();
 setupIntroduction();
 
 function addShareControls(stage,cards,sections,key){
- const link=new URL('https://31916.ch/URANUS_TAROT/');
- link.searchParams.set('r',key);
- const caption='天王星の占い室（'+link.href+'）で占った結果はこちらです。';
  const status=document.createElement('span');
  status.className='share-status';status.setAttribute('role','status');
  function showStatus(copied,label){
@@ -930,25 +927,12 @@ function addShareControls(stage,cards,sections,key){
  const original=document.createElement('a');
  original.className='result-original';original.id='result-image';original.hidden=true;
  const enlarged=location.hash==='#result-image';
- original.href=link.search+(enlarged?'':'#result-image');
+ original.href='?r='+encodeURIComponent(key)+(enlarged?'':'#result-image');
  if(!enlarged){original.target='_blank';original.rel='noopener';}
  original.setAttribute('aria-label',enlarged?'鑑定文の先頭へ':'共有画像を別のタブで開く');
  original.append(preview);
 
  let png;
- function richPost(){
-  // An embedded image keeps the rich paste independent of this page's blob URL.
-  return new Promise((resolve,reject)=>{
-   const reader=new FileReader();
-   reader.onload=()=>{
-    const anchor='<a href="'+link.href+'">'+link.href+'</a>';
-    const html='<p>'+caption.replace(link.href,anchor)+'</p><p><img src="'+reader.result+'" alt=""></p>';
-    resolve(new Blob([html],{type:'text/html'}));
-   };
-   reader.onerror=()=>reject(reader.error);
-   reader.readAsDataURL(png);
-  });
- }
  const share=button('SNSに共有',async()=>{
   if(!navigator.clipboard?.write||!window.ClipboardItem){
    showStatus(false,'クリップボード非対応');
@@ -957,12 +941,7 @@ function addShareControls(stage,cards,sections,key){
   status.replaceChildren();
   share.disabled=true;
   try{
-   const post=new ClipboardItem({
-    'text/html':richPost(),
-    'text/plain':new Blob([caption],{type:'text/plain'}),
-    'image/png':png
-   },{presentationStyle:'inline'});
-   await navigator.clipboard.write([post]);
+   await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
    showStatus(true,'コピー完了');
   }catch{
    showStatus(false,'コピー失敗');
