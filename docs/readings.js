@@ -345,30 +345,26 @@ function cardLabel(card) {
 function synthesizeReading(cards, spread, topic) {
   const [past, present, near, fourth, fifth, self, end] = cards;
   const love = topic === '恋愛';
-  const history = past.reading.before + present.reading.now;
-  const scene = near.reading.scene;
-  const openingTitle = love ? '恋のゆくえ' : '仕事と学びの兆し';
-  const closingTitle = love ? 'この恋に向き合うあなたへ' : '次の一歩を選ぶあなたへ';
-  const background = `最初の${cardLabel(past)}に、これまでのあなたの姿が映る。${past.reading.past}今を照らすのは${cardLabel(present)}。${present.reading.present}`;
-  const forecast = fourth
-    ? `少し先をのぞくと、そこには${cardLabel(near)}。${near.reading.near}`
-    : `近い未来に浮かぶのは、${scene}。${cardLabel(near)}が、そんな兆しを伝えている。`;
-
+  const openingTitle = love ? 'これからの二人の関係' : '仕事・学業の見通し';
+  const closingTitle = love ? '次に相手と話すときに' : 'これからの取り組み方';
+  const background = `過去に出たのは${cardLabel(past)}。${past.reading.past}現在の札は${cardLabel(present)}。${present.reading.present}`;
+  const forecast = `近い未来を表すのは${cardLabel(near)}。${near.reading.near}`;
   const timeline = love ? loveTimeline : workTimeline;
   const turningPoint = timeline[past.timeTone][present.timeTone][near.timeTone];
+
   if (spread === 7) {
     const other = fifth;
     const otherNeed = other.reading.need;
     const ownNeed = self.reading.need;
     const bond = sharedNeeds[otherNeed][ownNeed] ?? sharedNeeds[ownNeed][otherNeed];
     const opening = `${turningPoint}、${bond}${fourth.reading.step}と、${end.reading.direction}。`;
-    const feelings = `相手の心を映す${cardLabel(other)}に耳を澄ますと、「${other.reading.feeling}」という声が聞こえてくる。あなたの心に出たのは${cardLabel(self)}。「${self.reading.feeling}」という言葉は、今のあなたにどう響くだろう。`;
-    const guidance = `そんな二人に、${cardLabel(fourth)}がそっと語りかける。${fourth.reading.action}`;
-    const outlook = `中央の${cardLabel(end)}に、この先の二人の姿が浮かぶ。${end.reading.outlook}${lovePassage[near.tone][end.tone]}`;
+    const feelings = `相手の気持ちに出たのは${cardLabel(other)}。「${other.reading.feeling}」と考えているのかもしれない。あなたの気持ちを表す${cardLabel(self)}からは、「${self.reading.feeling}」という思いが読み取れる。`;
+    const guidance = `二人の接し方については、${cardLabel(fourth)}が助言の札。${fourth.reading.action}`;
+    const outlook = `関係の見通しを示すのは${cardLabel(end)}。${end.reading.outlook}${lovePassage[near.tone][end.tone]}`;
     return [
       [openingTitle, [opening]],
-      ['七枚に映る、ふたりの心模様', [background, forecast, feelings]],
-      [closingTitle, [guidance, outlook]]
+      ['関係の変化とそれぞれの気持ち', [background, forecast, feelings]],
+      ['二人の接し方と今後の見通し', [guidance, outlook]]
     ];
   }
 
@@ -377,18 +373,18 @@ function synthesizeReading(cards, spread, topic) {
   if (fourth) {
     opening = fifth
       ? `${turningPoint}は、${connectCaution(fourth.reading.caution)}、${fifth.reading.step}ところから始めてみて。`
-      : `${turningPoint}は、${fourth.reading.caution}よう、心に留めておいて。`;
-    explanation.push(`ここで足元に目を向けて。行く手にあるものを映すのは、${cardLabel(fourth)}。${fourth.reading.obstacle}`);
+      : `${turningPoint}は、${fourth.reading.caution}ことが大切だ。`;
+    explanation.push(`4枚目の${cardLabel(fourth)}は、今の状況で気をつけたいことを示す。${fourth.reading.obstacle}`);
   } else {
-    opening = `${history}、${near.reading.near}`;
+    opening = `${past.reading.before}${present.reading.now}、${near.reading.scene}がありそうだ。`;
   }
   const guidance = fifth
-    ? `その壁を前にしたあなたへ、最後の${cardLabel(fifth)}が糸口を示している。${fifth.reading.action}`
+    ? `4枚目の課題への対策として出たのが、5枚目の${cardLabel(fifth)}。${fifth.reading.action}`
     : present.reading.action;
   const reflection = love ? loveReflection : workReflection;
   return [
     [openingTitle, [opening]],
-    [fourth ? '時の流れと、その先の課題' : '三枚が描く、これまでとこれから', explanation],
+    [fourth ? 'これまでの経緯と今の課題' : 'これまでの経緯と近い未来', explanation],
     [closingTitle, [guidance, reflection[near.tone]]]
   ];
 }
