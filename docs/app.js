@@ -31,10 +31,10 @@ function loadReadings(selectedTopic=topic){
 }
 
 // Keep each completed step with its controls, including the active slot and any
-// unconfirmed extra card. Only the shuffle transforms its own screen in place.
+// unconfirmed extra card. Animated screens can rebuild from the saved draw.
 function rememberStep(restore){
  const content=restore?null:Array.from(room.children);
- const actions=bottomBar.querySelector('.reading-actions');
+ const actions=restore?null:bottomBar.querySelector('.reading-actions');
  previousSteps.push({content,actions,restore,topic,count,deck,picks:picks.slice(),current});
  navigation.hidden=false;
 }
@@ -116,18 +116,36 @@ function rotationGuide(){
  guide.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 13-4l3 2m0-5v5h-5M20 14a8 8 0 0 1-13 4l-3-2m0 5v-5h5"/></svg><span>1回タップで上下反転</span>';
  return guide;
 }
+// Keep a clause together when it fits. CSS lets longer clauses wrap on small screens.
+function markPhrases(root){
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const nodes=[];
+ while(walker.nextNode()){
+  if(walker.currentNode.data.includes('、'))nodes.push(walker.currentNode);
+ }
+ for(const node of nodes){
+  const phrases=node.data.match(/[^、。！？]*[、。！？]+[」』）】]*|[^、。！？]+$/gu);
+  if(phrases.length<2)continue;
+  node.replaceWith(...phrases.map(text=>{
+   const span=document.createElement('span');span.className='phrase';span.textContent=text;return span;
+  }));
+ }
+}
 function screen(title,hint=''){
  leavePage();
  room.innerHTML='<h1 tabindex="-1"></h1><p class="hint"></p><div class="stage"></div>';
  const heading=room.querySelector('h1');
  heading.textContent=title;
- room.querySelector('.hint').textContent=hint;
+ const description=room.querySelector('.hint');
+ description.textContent=hint;markPhrases(description);
  heading.focus();
  return room.querySelector('.stage');
 }
 function setupIntroduction(){
  const trigger=document.querySelector('.about-trigger');
  const dialog=document.getElementById('about-tarot');
+ markPhrases(dialog.querySelector('.intro-copy'));
+ markPhrases(document.querySelector('footer details'));
  let timer;
  trigger.onclick=()=>{
   clearTimeout(timer);
@@ -389,7 +407,7 @@ async function cut(dial,cards){
  if(!await finishMotion(gathering))return false;
  dial.classList.add('cutting');
  title.textContent='山札を切る';
- hint.textContent='三つに分けた山を、ひと山ずつ重ねます。';
+ hint.textContent='三つに分けた山を、ひと山ずつ重ねます。';markPhrases(hint);
  const gap=Math.min(dial.clientWidth,dial.clientHeight)*.25;
  const orbit=dial.querySelector('.orbit');
  // The squared stack is bottom-to-top. Cut its top eight as A.
@@ -695,30 +713,73 @@ function printedCard(src,alt){
  face.append(image);
  return face;
 }
+function cardBounds(element,galleryBounds){
+ const rect=element.getBoundingClientRect();
+ return {x:rect.left-galleryBounds.left,y:rect.top-galleryBounds.top,width:rect.width};
+}
+function readingPositions(){
+ const focus=room.querySelector('.reading-focus');
+ if(!focus?.firstElementChild||motionPreference.matches)return [];
+ const gallery=focus.parentElement,bounds=gallery.getBoundingClientRect();
+ return Array.from(gallery.querySelector('.board').children,slot=>
+  cardBounds(slot.firstElementChild?slot:focus,bounds));
+}
+function readingGallery(stage,cards,previousPositions){
+ const gallery=document.createElement('div');gallery.className='reading-cards';
+ const focus=document.createElement('div');focus.className='reading-focus';
+ const board=document.createElement('div');board.className='board n'+count;
+ const back='back.svg?v=13c236f696';
+ let flip;
+ cards.forEach((card,i)=>{
+  const slot=document.createElement('div');slot.className='reading-slot';
+  const face=i<=current?printedCard('cards/'+card.id+'.webp',card.name+'・'+card.sign):printedCard(back,'伏せ札');
+  if(i===current){
+   flip=document.createElement('div');flip.className='flip';
+   const inner=document.createElement('div');inner.className='flip-inner';
+   face.classList.add('front');inner.append(printedCard(back,''),face);flip.append(inner);
+   slot.append(flip);
+  }else slot.append(face);
+  if(card.reversed)slot.firstElementChild.classList.add('rev');
+  board.append(slot);
+ });
+ gallery.append(focus,board);stage.prepend(gallery);
+ const origin=board.children[current],moving=[];
+ let focusWidth;
+ function placeCard(){
+  const width=focus.offsetWidth;
+  if(width===focusWidth)return;
+  focusWidth=width;
+  moving.forEach(animation=>animation.cancel());
+  const target=width?focus:origin;
+  if(flip.parentElement!==target)target.append(flip);
+ }
+ placeCard();
+ if(focus.contains(flip)&&!motionPreference.matches){
+  const bounds=gallery.getBoundingClientRect();
+  Array.from(board.children).forEach((slot,i)=>{
+   const target=slot===origin?focus:slot;
+   const from=previousPositions[i]??cardBounds(slot,bounds),to=cardBounds(target,bounds);
+   const x=from.x-to.x,y=from.y-to.y;
+   if(Math.abs(x)+Math.abs(y)+Math.abs(from.width-to.width)<1)return;
+   moving.push(target.animate([
+    {transform:'translate('+x+'px,'+y+'px) scale('+from.width/to.width+')'},
+    {transform:'none'}
+   ],{duration:600,easing:'cubic-bezier(.22,.68,.2,1)'}));
+  });
+ }
+ // Portrait and landscape can use different layouts while the same card is open.
+ const observer=new ResizeObserver(placeCard);
+ observer.observe(focus);
+ pageMotion.signal.addEventListener('abort',()=>{
+  observer.disconnect();
+  moving.forEach(animation=>animation.cancel());
+ },{once:true});
+}
 function reveal(){
+ const previousPositions=readingPositions();
  const s=screen((current+1)+'枚目　'+positionName(current,count),topic+'　／　'+(current+1)+' of '+picks.length);
  const cards=picks.map(pick=>readCard(pick,topic));
- const board=document.createElement('div');board.className='board n'+count;
- picks.forEach((p,i)=>{
-  const face=i<=current
-   ?printedCard('cards/'+p.id+'.webp',cards[i].name+'・'+cards[i].sign)
-   :printedCard('back.svg?v=13c236f696','伏せ札');
-  if(p.reversed)face.classList.add('rev');
-  board.append(face);
- });
  const {name,sign,keywords,meaning}=cards[current];
- const face=board.children[current];
- const flip=document.createElement('div');
- flip.className='flip'+(picks[current].reversed?' rev':'');
- const inner=document.createElement('div');inner.className='flip-inner';
- const back=printedCard('back.svg?v=13c236f696','');
- face.replaceWith(flip);face.classList.remove('rev');face.classList.add('front');inner.append(back,face);flip.append(inner);
- const gallery=document.createElement('div');
- gallery.className='reading-cards';
- const closeup=flip.cloneNode(true);
- closeup.setAttribute('aria-hidden','true');
- gallery.append(closeup,board);
- s.append(gallery);
  const article=document.createElement('article');
  article.innerHTML='<h2>'+name+' <small>'+sign+'</small></h2>';
  const section=document.createElement('section');
@@ -726,20 +787,22 @@ function reveal(){
  section.innerHTML='<h3>'+sign+'の意味</h3><p>重要ワード　'+keywords+'</p><p>'+meaning+'</p>';
  article.append(section);
  article.insertAdjacentHTML('beforeend','<h3>'+topic+'についての読み</h3><p>'+interpretPosition(cards,current,count)+'</p>');
- s.append(article);
- const finishReading=()=>{rememberStep();summary();};
+ markPhrases(article);s.append(article);
+ const finishReading=()=>{rememberStep(reveal);summary();};
  if(count===3&&current===picks.length-1&&picks.length<5){
   const q=document.createElement('h2');
   q.textContent=current===2?'今、何が壁になっているのか、カードに聞いてみますか？':'その壁を越えるヒントも、カードに聞いてみますか？';
+  markPhrases(q);
   readingActions(drawExtra,finishReading,(picks.length+1)+'枚目を引く').prepend(q);
  }else if(current===picks.length-1){
   readingActions(null,finishReading);
  }else{
-  readingActions(()=>{rememberStep();current++;reveal();},finishReading);
+  readingActions(()=>{rememberStep(reveal);current++;reveal();},finishReading);
  }
+ readingGallery(s,cards,previousPositions);
 }
 function drawExtra(){
- rememberStep();
+ rememberStep(reveal);
  const number=picks.length+1;
  const remaining=deck.filter(card=>!picks.includes(card));
  const stage=screen(number+'枚目のカード',positionName(number-1,count)+'　／　'+remaining.length+'枚から1枚');
@@ -793,7 +856,7 @@ function summary(){
   for(const line of body){const p=document.createElement('p');p.textContent=line;section.append(p);}
   a.append(section);
  }
- s.append(a);
+ markPhrases(a);s.append(a);
  const key=[topic==='恋愛'?'love':'work',...picks.map(p=>p.id+(p.reversed?'r':'u'))].join('.');
  setResultAddress(key);
  addShareControls(s,cards,sections,key);
@@ -909,6 +972,7 @@ function addShareControls(stage,cards,sections,key){
   }catch{
    status.textContent='コピーできませんでした。ブラウザーのクリップボード設定を確認して、もう一度お試しください。';
   }finally{
+   markPhrases(status);
    share.disabled=false;
   }
  });
@@ -932,6 +996,9 @@ function addShareControls(stage,cards,sections,key){
   }).catch(()=>{});
   scene.addEventListener('abort',()=>URL.revokeObjectURL(url),{once:true});
  }).catch(()=>{
-  if(!scene.aborted)status.textContent='共有画像を作成できませんでした。ページを再読み込みして、もう一度お試しください。';
+  if(!scene.aborted){
+   status.textContent='共有画像を作成できませんでした。ページを再読み込みして、もう一度お試しください。';
+   markPhrases(status);
+  }
  });
 }
