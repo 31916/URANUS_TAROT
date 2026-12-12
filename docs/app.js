@@ -338,6 +338,10 @@ function shuffle(savedPoses,initialAngle=0){
   clearTimeout(releaseTimer);
   releaseTimer=setTimeout(finishContact,100);
  }
+ // The cloth handles the gesture. A native fling can consume the next button tap.
+ dial.addEventListener('touchstart',event=>{
+  if(event.cancelable)event.preventDefault();
+ },{passive:false,signal:pageMotion.signal});
  dial.onpointerenter=e=>{
   if(e.pointerType==='mouse'&&!finished)previous.set(e.pointerId,point(e,surface()));
  };
