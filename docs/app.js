@@ -875,30 +875,30 @@ async function makeResultImage(title,cards,sections){
   const image=new Image();image.src='cards/'+card.id+'.webp';await image.decode();return image;
  }));
  const canvas=document.createElement('canvas');
- const width=canvas.width=1080,margin=48;
+ const width=canvas.width=900,margin=36;
  const ctx=canvas.getContext('2d',{alpha:false});
  const serif='Georgia,"Yu Mincho","Hiragino Mincho ProN",serif';
  const sans='"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
- const bodyFont='48px '+sans,lineHeight=70;
+ const bodyFont='37px '+sans,lineHeight=52;
  const seven=cards.length===7;
  const positions=seven?[[1,0],[2,3],[0,3],[1,4],[0,1],[2,1],[1,2]]:[[0,0],[1,0],[2,0],[0,1],[1,1]];
- const cardWidth=seven?260:282,cardHeight=Math.round(cardWidth*1.73);
+ const cardWidth=seven?192:210,cardHeight=Math.round(cardWidth*1.73);
  const columnWidth=(width-2*margin)/3;
- const cardTop=216,captionHeight=92;
- const stepY=(cardHeight+captionHeight+40)/(seven?2:1);
+ const cardTop=154,captionHeight=68;
+ const stepY=(cardHeight+captionHeight+24)/(seven?2:1);
  const lastRow=Math.max(...positions.slice(0,cards.length).map(([,row])=>row));
- const paperTop=Math.ceil(cardTop+lastRow*stepY+cardHeight+captionHeight+36);
+ const paperTop=Math.ceil(cardTop+lastRow*stepY+cardHeight+captionHeight+22);
 
  ctx.font=bodyFont;
- let y=paperTop+50;
+ let y=paperTop+36;
  const blocks=sections.map(([heading,body])=>{
-  const headingY=y;y+=86;
+  const headingY=y;y+=62;
   const paragraphs=body.map(paragraph=>{
    const top=y,lines=imageTextLines(ctx,paragraph,width-2*margin);
-   y+=lines.length*lineHeight+24;
+   y+=lines.length*lineHeight+16;
    return {top,lines};
   });
-  y+=36;
+  y+=20;
   return {heading,headingY,paragraphs};
  });
  canvas.height=Math.ceil(y);
@@ -907,10 +907,10 @@ async function makeResultImage(title,cards,sections){
  const sky=ctx.createLinearGradient(0,0,width,0);
  sky.addColorStop(0,'#1c4146');sky.addColorStop(1,'#0a232d');
  ctx.fillStyle=sky;ctx.fillRect(0,0,width,paperTop);
- ctx.fillStyle='#dfc695';ctx.font='36px '+serif;ctx.fillText('天王星の占い室',margin,35);
- ctx.textAlign='right';ctx.font='36px '+sans;ctx.fillText(cards.length+'枚引き',width-margin,35);
- ctx.textAlign='left';ctx.font='bold 62px '+serif;ctx.fillStyle='#fff6e7';ctx.fillText(title,margin,95);
- ctx.fillStyle='#a89269';ctx.fillRect(margin,178,width-2*margin,2);
+ ctx.fillStyle='#dfc695';ctx.font='29px '+serif;ctx.fillText('天王星の占い室',margin,24);
+ ctx.textAlign='right';ctx.font='29px '+sans;ctx.fillText(cards.length+'枚引き',width-margin,24);
+ ctx.textAlign='left';ctx.font='bold 46px '+serif;ctx.fillStyle='#fff6e7';ctx.fillText(title,margin,68);
+ ctx.fillStyle='#a89269';ctx.fillRect(margin,130,width-2*margin,2);
 
  cards.forEach((card,i)=>{
   const [col,row]=positions[i];
@@ -921,15 +921,15 @@ async function makeResultImage(title,cards,sections){
   if(card.reversed)ctx.rotate(Math.PI);
   ctx.fillStyle='#efdfbd';ctx.fillRect(-w/2-2,-h/2-2,w+4,h+4);
   ctx.drawImage(image,-w/2,-h/2,w,h);ctx.restore();
-  ctx.textAlign='center';ctx.font='32px '+sans;ctx.fillStyle='#e5cfa7';
-  ctx.fillText((i+1)+'　'+positionName(i,seven?7:3),x,top+cardHeight+12,columnWidth-8);
-  ctx.font='bold 34px '+serif;ctx.fillStyle='#fff6e7';
-  ctx.fillText(card.name+'・'+card.sign,x,top+cardHeight+53,columnWidth-8);
+  ctx.textAlign='center';ctx.font='26px '+sans;ctx.fillStyle='#e5cfa7';
+  ctx.fillText((i+1)+'　'+positionName(i,seven?7:3),x,top+cardHeight+7,columnWidth-8);
+  ctx.font='bold 29px '+serif;ctx.fillStyle='#fff6e7';
+  ctx.fillText(card.name+'・'+card.sign,x,top+cardHeight+37,columnWidth-8);
  });
  ctx.textAlign='left';ctx.fillStyle='#f5efe3';ctx.fillRect(0,paperTop,width,canvas.height-paperTop);
  for(const {heading,headingY,paragraphs} of blocks){
-  ctx.fillStyle='#b89a62';ctx.fillRect(margin,headingY-16,width-2*margin,2);
-  ctx.font='bold 54px '+serif;ctx.fillStyle='#163b40';ctx.fillText(heading,margin,headingY);
+  ctx.fillStyle='#b89a62';ctx.fillRect(margin,headingY-12,width-2*margin,2);
+  ctx.font='bold 42px '+serif;ctx.fillStyle='#163b40';ctx.fillText(heading,margin,headingY);
   ctx.font=bodyFont;ctx.fillStyle='#1d302f';
   for(const {top,lines} of paragraphs){
    lines.forEach((line,i)=>ctx.fillText(line,margin,top+i*lineHeight));

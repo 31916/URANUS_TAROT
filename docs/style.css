@@ -208,7 +208,7 @@ small{font-size:.6em}
   width:100%;padding:.65em .8em;font:inherit;line-height:1.5;
   color:#f5ecdc;background:#102c34;border:1px solid #839f91;border-radius:4px;
 }
-.result-original:not([hidden]){display:block;margin:1.25rem auto;cursor:zoom-in}
+.result-original:not([hidden]){display:block;width:min(90%,clamp(17.5rem,62svh,24rem));margin:1.25rem auto;cursor:zoom-in}
 .result-preview{display:block;width:100%;height:auto;border:1px solid #776548}
 .flip{perspective:550px}
 .flip-inner > .printed-card{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden}
