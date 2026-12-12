@@ -933,7 +933,7 @@ function addShareControls(stage,cards,sections,key){
  original.append(preview);
 
  let png;
- const share=button('SNSに共有',async()=>{
+ const share=button('画像をコピー',async()=>{
   if(!navigator.clipboard?.write||!window.ClipboardItem){
    showStatus(false,'クリップボード非対応');
    return;
