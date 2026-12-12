@@ -441,7 +441,7 @@ async function choose(dial,cards,done){
   confirm.textContent=confirming?'確定中':'決定';
   slots.forEach((slot,i)=>{
    const pick=picks[i];
-   const arriving=pick&&transfers.pending.has(grid.children[deck.indexOf(pick.id)]);
+   const arriving=pick&&transfers.has(grid.children[deck.indexOf(pick.id)]);
    slot.disabled=confirming||(!pick&&activeId===null);
    slot.className='slot';
    if(pick)slot.classList.add(arriving?'reserved':'back');
@@ -453,10 +453,8 @@ async function choose(dial,cards,done){
   });
   Array.from(grid.children).forEach((card,i)=>{
    const taken=takenIds.has(deck[i]);
-   const transfer=transfers.pending.get(card);
-   const waiting=transfer&&!transfer.animation;
    card.disabled=confirming||taken||filled===count;
-   card.style.visibility=taken&&!waiting?'hidden':'visible';
+   card.style.visibility=taken?'hidden':'visible';
   });
  }
  function place(id,index,source){
@@ -616,34 +614,29 @@ function makeBoard(size,firstNumber=1){
  }
  return board;
 }
-// Input reserves slots immediately. Only the visual trips wait for one another.
+// Each tap launches its card immediately. Confirmation waits for all active flights.
 function cardTransfers(render){
- const pending=new Map();
- let tail=Promise.resolve();
+ const active=new Map();
  function add(source,target){
   const scene=pageMotion.signal;
-  const transfer={animation:null};
-  pending.set(source,transfer);
-  tail=tail.then(async()=>{
-   if(scene.aborted||pending.get(source)!==transfer)return;
-   const animation=travel(source,target);
-   transfer.animation=animation;
-   try{
-    render();
-    await finishMotion([animation]);
-   }finally{
-    animation.effect.target.remove();
-    if(pending.get(source)===transfer)pending.delete(source);
-    if(!scene.aborted)render();
-   }
+  const animation=travel(source,target);
+  const done=finishMotion([animation]).finally(()=>{
+   animation.effect.target.remove();
+   if(active.get(source)?.animation===animation)active.delete(source);
+   if(!scene.aborted)render();
   });
+  active.set(source,{animation,done});
  }
  function settle(source){
-  const transfer=pending.get(source);
-  pending.delete(source);
-  transfer?.animation?.finish();
+  const transfer=active.get(source);
+  if(!transfer)return;
+  active.delete(source);
+  transfer.animation.finish();
  }
- return {pending,add,settle,finished:()=>tail};
+ function finished(){
+  return Promise.all(Array.from(active.values(),transfer=>transfer.done));
+ }
+ return {has:source=>active.has(source),add,settle,finished};
 }
 function travel(source,target){
  const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
@@ -719,7 +712,7 @@ function drawExtra(){
  let selected=null,turns=0,confirming=false;
  const transfers=cardTransfers(render);
  function render(){
-  const arriving=selected&&transfers.pending.has(selected.card);
+  const arriving=selected&&transfers.has(selected.card);
   slot.className='slot '+(selected?(arriving?'reserved':'back'):'target');
   slot.textContent=selected&&!arriving?'':number;
   slot.style.transform='rotate('+turns*180+'deg)';
@@ -728,10 +721,9 @@ function drawExtra(){
   confirm.disabled=confirming||!selected;
   confirm.textContent=confirming?'確定中':'決定';
   for(const card of grid.children){
-   const transfer=transfers.pending.get(card);
-   const chosen=selected?.card===card;
-   card.disabled=confirming||chosen||!!transfer;
-   card.style.visibility=(transfer?transfer.animation:chosen)?'hidden':'visible';
+   const taken=selected?.card===card||transfers.has(card);
+   card.disabled=confirming||taken;
+   card.style.visibility=taken?'hidden':'visible';
   }
  }
  slot.onclick=()=>{turns++;render();};
