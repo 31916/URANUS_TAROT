@@ -32,12 +32,11 @@ async function makeResultImage(cards,sections){
  // Copy the displayed reading's type hierarchy and colors at a fixed export resolution.
  const article=room.querySelector('.summary-reading');
  const panel=getComputedStyle(article);
- const bodySize=35;
- const scale=bodySize/parseFloat(panel.fontSize);
+ const baseSize=parseFloat(panel.fontSize);
  function type(node){
-  const style=getComputedStyle(node);
-  const size=Math.round(parseFloat(style.fontSize)*scale);
-  return {font:style.fontWeight+' '+size+'px '+style.fontFamily,color:style.color};
+  const {fontWeight,fontSize,fontFamily,color}=getComputedStyle(node);
+  const ratio=parseFloat(fontSize)/baseSize;
+  return {font:size=>fontWeight+' '+Math.round(size*ratio)+'px '+fontFamily,color};
  }
  const heading=type(article.querySelector('h2')),lead=type(article.querySelector('p'));
  const body=type(article.lastElementChild.querySelector('p'));
@@ -49,26 +48,40 @@ async function makeResultImage(cards,sections){
   const image=new Image();image.src='cards/'+card.id+'.webp';await image.decode();return image;
  }));
  const canvas=document.createElement('canvas');
- const width=canvas.width=900,margin=64,measure=width-2*margin;
+ // One portrait iPhone 15 frame for every spread and every source screen.
+ const width=canvas.width=1179,height=canvas.height=2556;
+ const margin=64,measure=width-2*margin;
  const ctx=canvas.getContext('2d',{alpha:false});
  const segmenter=Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null;
  const seven=cards.length===7;
  const positions=seven?[[1,0],[2,3],[0,3],[1,4],[0,1],[2,1],[1,2]]:[[0,0],[1,0],[2,0],[0,1],[1,1]];
- const cardWidth=seven?184:198,cardHeight=Math.round(cardWidth*1.73);
- const columnWidth=measure/3,stepY=(cardHeight+28)/(seven?2:1);
+ const cardWidth=seven?186:(cards.length===3?270:218),cardHeight=Math.round(cardWidth*1.73);
+ const columnWidth=Math.min(measure/3,cardWidth*1.45),stepY=(cardHeight+20)/(seven?2:1);
  const lastRow=Math.max(...positions.slice(0,cards.length).map(([,row])=>row));
- const cardTop=206,panelTop=Math.ceil(cardTop+lastRow*stepY+cardHeight+44);
- const paragraphGap=30;
- let y=panelTop;
- const blocks=sections.map(([label,copy],i)=>{
-  const text=i===0?lead:body,lineHeight=i===0?66:62;
-  ctx.font=text.font;
-  const paragraphs=copy.map(p=>imageTextLines(ctx,p,measure,segmenter));
-  const top=y,headingY=y+40,bodyY=headingY+84;
-  y=bodyY+paragraphs.reduce((h,lines)=>h+lines.length*lineHeight+paragraphGap,-paragraphGap)+36;
-  return {label,top,headingY,bodyY,text,lineHeight,paragraphs};
- });
- canvas.height=Math.ceil(y+32);
+ const cardTop=190,panelTop=Math.ceil(cardTop+lastRow*stepY+cardHeight+40);
+ const panelHeight=height-36-panelTop;
+ function layout(size){
+  const padding=Math.round(size*.8),headingSpace=Math.round(size*2);
+  const paragraphGap=Math.round(size*.65);
+  const blocks=sections.map(([label,copy],i)=>{
+   const text=i===0?lead:body,lineHeight=Math.round(size*(i===0?1.86:1.65));
+   ctx.font=text.font(size);
+   const paragraphs=copy.map(p=>imageTextLines(ctx,p,measure,segmenter));
+   const lineCount=paragraphs.reduce((total,lines)=>total+lines.length,0);
+   const height=padding*2+headingSpace+lineCount*lineHeight+(paragraphs.length-1)*paragraphGap;
+   return {label,text,lineHeight,paragraphs,height};
+  });
+  return {blocks,padding,headingSpace,paragraphGap,height:blocks.reduce((total,b)=>total+b.height,0)};
+ }
+ // Measure the actual wrapped paragraphs before drawing any text.
+ let size=1,limit=46;
+ while(size<limit){
+  const candidate=Math.ceil((size+limit)/2);
+  if(layout(candidate).height<=panelHeight)size=candidate;
+  else limit=candidate-1;
+ }
+ const reading=layout(size);
+ const extraPadding=(panelHeight-reading.height)/(2*reading.blocks.length);
  ctx.textBaseline='top';
  ctx.imageSmoothingQuality='high';
  ctx.fillStyle=ground;ctx.fillRect(0,0,width,canvas.height);
@@ -84,7 +97,7 @@ async function makeResultImage(cards,sections){
 
  cards.forEach((card,i)=>{
   const [col,row]=positions[i];
-  const x=margin+(col+.5)*columnWidth,top=cardTop+row*stepY;
+  const x=width/2+(col-1)*columnWidth,top=cardTop+row*stepY;
   const image=images[i],scale=Math.min(cardWidth/image.naturalWidth,cardHeight/image.naturalHeight);
   const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
   ctx.save();ctx.translate(x,top+cardHeight/2);
@@ -96,16 +109,19 @@ async function makeResultImage(cards,sections){
  });
 
  ctx.fillStyle=panelColor;ctx.strokeStyle=rule;ctx.lineWidth=2;
- ctx.beginPath();ctx.roundRect(26,panelTop,width-52,y-panelTop,10);ctx.fill();ctx.stroke();
- for(const block of blocks){
-  if(block.top>panelTop){ctx.fillStyle=rule;ctx.fillRect(margin,block.top,measure,2);}
-  ctx.font=heading.font;ctx.fillStyle=heading.color;ctx.fillText(block.label,margin,block.headingY);
-  ctx.font=block.text.font;ctx.fillStyle=block.text.color;
-  let lineY=block.bodyY;
+ ctx.beginPath();ctx.roundRect(26,panelTop,width-52,panelHeight,10);ctx.fill();ctx.stroke();
+ let top=panelTop;
+ for(const block of reading.blocks){
+  if(top>panelTop){ctx.fillStyle=rule;ctx.fillRect(margin,top,measure,2);}
+  const headingY=top+reading.padding+extraPadding;
+  ctx.font=heading.font(size);ctx.fillStyle=heading.color;ctx.fillText(block.label,margin,headingY);
+  ctx.font=block.text.font(size);ctx.fillStyle=block.text.color;
+  let lineY=headingY+reading.headingSpace;
   for(const paragraph of block.paragraphs){
    for(const line of paragraph){ctx.fillText(line,margin,lineY);lineY+=block.lineHeight;}
-   lineY+=paragraphGap;
+   lineY+=reading.paragraphGap;
   }
+  top+=block.height+2*extraPadding;
  }
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG encoding failed')),'image/png'));
 }
