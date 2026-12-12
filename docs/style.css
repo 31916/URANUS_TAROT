@@ -1,10 +1,14 @@
 /* An orbital chart frames the table, with paper, brass and etched glass details. */
 *{box-sizing:border-box}
-html{min-height:100%;background:#07191f;color:#f4e8d3}
+html{min-height:100%;scroll-padding-bottom:calc(3.5rem + env(safe-area-inset-bottom,0px));background:#07191f;color:#f4e8d3}
 body{margin:0;font-family:Georgia,"Yu Mincho","Hiragino Mincho ProN",serif;color:#f1eee0;background:url(sky.svg?v=186fba6e6d) center top / cover fixed,radial-gradient(ellipse at 48% 32%,#1b4248,#0c252d 55%,#07191f);background-color:#0c252d}
 header,footer{padding:clamp(5px,1.4svh,16px) 6vw;color:#decaab;letter-spacing:.15em;background-color:#09222b85}
 header{border-bottom:1px solid #9bb8a838}
-footer{border-top:1px solid #9bb8a838;font-size:.85rem}
+footer{
+  position:sticky;bottom:0;z-index:11;background:#0c262e;
+  border-top:1px solid #9bb8a838;border-bottom:env(safe-area-inset-bottom,0px) solid #0c262e;
+  font-size:.85rem;
+}
 footer a{color:#ebd6b2}
 summary{cursor:pointer}
 header{display:flex;align-items:center;gap:.7em}
@@ -46,7 +50,7 @@ header{display:flex;align-items:center;gap:.7em}
 }
 footer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.5rem 1rem}
 .creator-credit{white-space:nowrap;letter-spacing:.05em}
-footer:has(details[open]) details{grid-column:1/-1}
+footer details[open]{grid-column:1/-1;max-height:min(35dvh,16rem);overflow:auto;overscroll-behavior:contain}
 footer:has(details[open]) .creator-credit{grid-column:2}
 body{
   display:grid;
@@ -251,6 +255,23 @@ small{font-size:.6em}
   overflow-wrap:anywhere;
 }
 
+#room:has(.summary-reading){
+  max-width:49rem;--reading-inset:clamp(20px,5vw,48px);
+  padding-block:clamp(24px,5svh,56px);
+}
+.stage > article.summary-reading{
+  margin:clamp(16px,3svh,28px) 0 clamp(24px,4svh,40px);padding-block:0;
+  font-family:Georgia,"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;
+  font-size:clamp(1rem,2.3vw,1.125rem);
+}
+.summary-reading section{padding-block:clamp(24px,4.5vw,40px)}
+.summary-reading section + section{border-top:1px solid #839f914a}
+.summary-reading h2{margin:0 0 .8em;font-size:1.34em;line-height:1.5}
+.stage > .summary-reading p{margin:0;text-align:start;text-wrap:pretty;line-height:1.9}
+.stage > .summary-reading p + p{margin-top:1.05em}
+.stage > .summary-reading section:first-child p{font-size:1.12em;line-height:1.8}
+.result-original:target:not([hidden]){width:100%;cursor:zoom-out}
+
 .reading-cards{
   display:flex;
   align-items:center;
@@ -450,7 +471,7 @@ small{font-size:.6em}
 
 #about-tarot{
   width:min(45rem,calc(100% - 1.5rem));
-  max-height:calc(100dvh - 1.5rem);
+  max-height:calc(100dvh - 6.75rem - env(safe-area-inset-bottom,0px));
   padding:0;
   border:0;
   border-radius:6px;
