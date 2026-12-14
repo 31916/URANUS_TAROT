@@ -9,3 +9,5 @@
 HTML・CSS・JavaScriptと画像は `docs/` にあります。リポジトリ直下で `python3 -m http.server --directory docs 8000` を実行するとローカルで操作できます。鑑定文のテストは `node --test tests/*.mjs` で実行できます。
 
 GitHub Pages は `main` ブランチの `/docs` を公開します。札の選択、鑑定文の組み立て、共有画像の生成はブラウザー内で行います。絵柄の出典はサイト下部の「カードの出典」から確認できます。
+
+占い方や鑑定内容を変更したら、`docs/sitemap.xml` の `lastmod` をその更新日に合わせます。サイトマップには占いの入口だけを掲載します。

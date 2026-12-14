@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="古典タロットの大アルカナ22枚から、自分で札と向きを選ぶ天王星の占い室。">
-<title>天王星の占い室</title>
+<title>無料タロット占い｜恋愛・仕事・学業を占う｜天王星の占い室</title>
+<meta name="description" content="天王星の占い室は、大アルカナ22枚を自分で混ぜて引く無料のタロット占いです。仕事・学業は3枚引き、恋愛は3枚引きと7枚のヘキサグラムから選べます。各カードの正位置・逆位置の意味と、全体の流れを読む総合鑑定を楽しめます。">
+<link rel="canonical" href="https://31916.ch/URANUS_TAROT/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:title" content="天王星の占い室">
-<meta property="og:description" content="古典タロットの大アルカナ22枚から、自分で札と向きを選ぶ天王星の占い室。">
+<meta property="og:title" content="無料タロット占い｜天王星の占い室">
+<meta property="og:description" content="自分で選ぶ大アルカナ22枚の無料タロット占い。恋愛は3枚引きと7枚引き、仕事・学業は3枚引きで占えます。">
+<meta property="og:url" content="https://31916.ch/URANUS_TAROT/">
 <meta property="og:image" content="https://31916.ch/URANUS_TAROT/link-preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -18,8 +20,23 @@
 <meta name="twitter:image" content="https://31916.ch/URANUS_TAROT/link-preview.jpg">
 <meta name="twitter:image:alt" content="天王星の占い室の紋章と、扇状に重ねた「星」と「太陽」のタロットカード">
 <link rel="icon" type="image/svg+xml" href="uranus.svg?v=cc8dc8be0d">
-<link rel="stylesheet" href="style.css?v=8a0c4535b7">
-<script defer src="app.js?v=db324adf59" data-love="love.js?v=48c0e529de" data-work="work.js?v=ba8f88eef7" data-image="result-image.js?v=3f00b9f465" data-readings="readings.js?v=7748d82a2e">
+<link rel="stylesheet" href="style.css?v=1594086690">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "天王星の占い室",
+  "url": "https://31916.ch/URANUS_TAROT/",
+  "description": "大アルカナ22枚を自分で選び、恋愛や仕事・学業を占う無料のタロット占い。",
+  "applicationCategory": "EntertainmentApplication",
+  "browserRequirements": "JavaScript",
+  "inLanguage": "ja",
+  "isAccessibleForFree": true,
+  "author": {"@type": "Person", "name": "31916"},
+  "image": "https://31916.ch/URANUS_TAROT/link-preview.jpg"
+}
+</script>
+<script defer src="app.js?v=dd6b679ddb" data-love="love.js?v=48c0e529de" data-work="work.js?v=ba8f88eef7" data-image="result-image.js?v=3f00b9f465" data-readings="readings.js?v=7748d82a2e">
 </script>
 </head>
 <body>
@@ -31,7 +48,25 @@
   </nav>
   <button type="button" class="about-trigger" aria-haspopup="dialog" aria-controls="about-tarot">タロット占いとは</button>
 </header>
-<main id="room"></main>
+<main id="room">
+  <h1 tabindex="-1">天王星の占い室</h1>
+  <p class="hint">大アルカナ22枚の無料タロット占い。<wbr>今、占いたいテーマを選んで。</p>
+  <div id="themes" class="choices" tabindex="-1">
+    <button type="button" disabled><img src="cards/9.webp" width="480" height="821" loading="lazy" srcset="cards/9-160.webp 160w, cards/9-320.webp 320w, cards/9.webp 480w" sizes="min(47vw, max(76px, 42svh - 46px), 370px)" alt="">仕事・学業</button>
+    <button type="button" disabled><img src="cards/6.webp" width="480" height="821" loading="lazy" srcset="cards/6-160.webp 160w, cards/6-320.webp 320w, cards/6.webp 480w" sizes="min(47vw, max(76px, 42svh - 46px), 370px)" alt="">恋愛</button>
+  </div>
+  <noscript><p>札を混ぜて占うには、ブラウザーのJavaScriptを有効にしてください。</p></noscript>
+  <details class="tarot-guide">
+    <summary>タロットの占い方とよくある質問</summary>
+    <h2>恋愛の3枚引きと7枚引き、どちらを選ぶ？</h2>
+    <p>これまでの関係を振り返り、次の一歩を考えたいときは3枚引き。過去・現在・近い未来の順に読みます。相手の気持ちと自分の気持ちを見比べたいときは、7枚を六芒星に並べるヘキサグラム。二人の接し方や関係の見通しまで読み解きます。</p>
+    <h2>仕事や学業の悩みは、どう占う？</h2>
+    <p>「仕事・学業」を選び、気になる課題をひとつ思い浮かべます。3枚の札で、これまでの経緯と現状、近い未来を読みます。何が妨げになっているか知りたいときは4枚目を、その解決の糸口を知りたいときは5枚目を追加できます。</p>
+    <h2>カードの向きは自分で変えられる？</h2>
+    <p>22枚を混ぜた時点で、札ごとに正位置か逆位置かがランダムに決まります。好きな札を選んだら、配置した札をタップして半回転できます。めくると、その向きでの意味と重要ワードが表示され、最後に選んだ札をつなげた総合鑑定が読めます。</p>
+    <p><a href="#themes">占うテーマを選ぶ</a></p>
+  </details>
+</main>
 <dialog id="about-tarot" aria-labelledby="intro-title">
   <article class="reading-intro" aria-labelledby="intro-title">
     <div class="intro-bar">

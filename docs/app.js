@@ -1,5 +1,6 @@
 'use strict';
 const room=document.querySelector('#room');
+const homeContent=Array.from(room.children);
 const navigation=document.querySelector('.reading-nav');
 const sources=document.currentScript.dataset;
 const bottomBar=document.querySelector('.bottom-bar');
@@ -175,17 +176,17 @@ function start(){
  previousSteps.length=0;
  navigation.hidden=true;
  topic=null; deck=[]; picks=[]; count=3; current=0;
- const stage=screen('何を占おうか','今、心に浮かんでいる悩みをひとつ選んで。');
- stage.className='choices';
- for(const [i,t] of ['仕事・学業','恋愛'].entries()){
-  const b=button(t,()=>{rememberStep();topic=t; t==='恋愛'?spread():shuffle();});
-  const id=[9,6][i];
-  const img=new Image();img.alt='';
-  img.sizes='min(47vw, max(76px, 42svh - 46px), 370px)';
-  img.srcset='cards/'+id+'-160.webp 160w, cards/'+id+'-320.webp 320w, cards/'+id+'.webp 480w';
-  img.src='cards/'+id+'.webp';
-  b.prepend(img);stage.append(b);
+ leavePage();
+ if(room.firstElementChild!==homeContent[0])room.replaceChildren(...homeContent);
+ room.querySelector('.tarot-guide').open=false;
+ for(const choice of room.querySelectorAll('.choices button')){
+  choice.disabled=false;
+  choice.onclick=()=>{
+   rememberStep();topic=choice.textContent.trim();
+   if(topic==='恋愛')spread();else shuffle();
+  };
  }
+ if(!location.hash)room.querySelector('h1').focus();
 }
 function spread(){
  const s=screen('恋愛の占い方','今、あなたが知りたいのはどちらだろう。');
@@ -883,7 +884,10 @@ function summary(){
 // A result travels in the URL so it can be reopened without a server or another draw.
 function setResultAddress(key){
  const url=new URL(location.href);
- if(key)url.searchParams.set('r',key);
+ if(key){
+  url.searchParams.set('r',key);
+  if(url.hash==='#themes')url.hash='';
+ }
  else{
   url.searchParams.delete('r');
   if(url.hash==='#result-image')url.hash='';

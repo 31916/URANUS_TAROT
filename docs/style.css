@@ -84,7 +84,12 @@ button:hover:not(:disabled),button:focus-visible{outline:2px solid #f2d49c;outli
 .choices button{width:min(calc((100% - var(--choice-gap)) / 2),clamp(76px,42svh - 46px,370px));margin:0;font-size:1.2rem;letter-spacing:.15em;position:relative;box-shadow:0 16px 24px #02141ba8,inset 0 0 0 3px #102c34;border:1px solid #b8aa82;padding:clamp(4px,.8vw,10px) clamp(4px,.8vw,10px) clamp(8px,1.3svh,14px);transition:transform .35s,box-shadow .35s}
 .choices button:first-child{rotate:-2deg}.choices button:last-child{rotate:2deg}
 .choices button:hover,.choices button:focus-visible{transform:translateY(-8px);box-shadow:0 23px 30px #041922}
-.choices img{display:block;width:100%;margin-bottom:12px;border:1px solid #a79972;filter:saturate(.88)}
+.choices img{display:block;width:100%;height:auto;margin-bottom:12px;border:1px solid #a79972;filter:saturate(.88)}
+.tarot-guide{grid-column:1/-1;width:min(100%,40rem);margin:.35rem auto 0;line-height:1.65}
+.tarot-guide summary,.tarot-guide a{color:#ebd6b2}
+.tarot-guide h2,.tarot-guide p{text-align:start;line-break:strict}
+.tarot-guide h2{font-size:1.05rem;margin:1.25rem 0 .3rem}
+.tarot-guide p{margin:.3rem 0 .8rem}
 .dial{
   position:relative;touch-action:none;user-select:none;cursor:default;
   container-type:size;
