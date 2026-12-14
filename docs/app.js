@@ -787,7 +787,8 @@ function reveal(){
  article.innerHTML='<h2 id="reading-card-title">'+name+' <small>'+sign+'</small></h2>';
  const section=document.createElement('section');
  section.className='meaning';
- section.innerHTML='<h3>'+sign+'の意味</h3><p>重要ワード　'+keywords+'</p><p>'+meaning+'</p>';
+ const quotedKeywords=keywords.split('・').map(word=>'「'+word+'」').join('');
+ section.innerHTML='<h3>'+sign+'の意味</h3><p>重要ワード '+quotedKeywords+'</p><p>'+meaning+'</p>';
  article.append(section);
  article.insertAdjacentHTML('beforeend','<h3>'+topic+'についての読み</h3><p>'+interpretPosition(cards,current,count)+'</p>');
  markPhrases(article);s.append(article);
