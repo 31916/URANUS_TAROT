@@ -74,13 +74,17 @@ test('mixed draws retain the selected cards at every length and the summary stay
         const cards = picks.map(pick => readCard(pick, topic));
         const sections = synthesizeReading(cards, spread, topic);
         const opening = sections[0][1][0];
-        const body = sections.slice(1).flat(2).join('');
+        const paragraphs = sections.slice(1).flatMap(([, body]) => body);
         assert.deepEqual(cards.map(({id, reversed}) => ({id, reversed})), picks);
         assert.equal(opening.match(/[。！？]/g)?.length, 1);
         assert.ok(opening.endsWith('。'));
         assert.doesNotMatch(sections.flat(2).join(''), /undefined|null|。。|、、|今、今は/);
+        const positions = cards.map(card =>
+          paragraphs.findIndex(text => text.includes(`${card.name}（${card.sign}）`))
+        );
+        assert.ok(positions.every(index => index >= 0));
+        assert.equal(new Set(positions).size, length, 'each spread position starts a separate paragraph');
         for (const [i, card] of cards.entries()) {
-          assert.ok(body.includes(`${card.name}（${card.sign}）`));
           const changed = cards.slice();
           changed[i] = readCard({...picks[i], reversed: !card.reversed}, topic);
           assert.notEqual(synthesizeReading(changed, spread, topic)[0][1][0], opening);
