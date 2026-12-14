@@ -115,19 +115,24 @@ function rotationGuide(){
  guide.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 13-4l3 2m0-5v5h-5M20 14a8 8 0 0 1-13 4l-3-2m0 5v-5h5"/></svg><span>1回タップで上下反転</span>';
  return guide;
 }
-// Keep a clause together when it fits. CSS lets longer clauses wrap on small screens.
+function wrapUnit(text){
+ const span=document.createElement('span');span.className='wrap-unit';span.textContent=text;return span;
+}
+// Prefer commas in short instructions. Long paragraphs need the full line measure.
 function markPhrases(root){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  const nodes=[];
  while(walker.nextNode()){
-  if(walker.currentNode.data.includes('、'))nodes.push(walker.currentNode);
+  const node=walker.currentNode;
+  if(node.data.includes('、')&&node.parentElement.childNodes.length===1)nodes.push(node);
  }
  for(const node of nodes){
-  const phrases=node.data.match(/[^、。！？]*[、。！？]+[」』）】]*|[^、。！？]+$/gu);
-  if(phrases.length<2)continue;
-  node.replaceWith(...phrases.map(text=>{
-   const span=document.createElement('span');span.className='phrase';span.textContent=text;return span;
-  }));
+  if(/[。！？]./u.test(node.data))continue;
+  const parts=node.data.match(/[^、]*、|[^、]+$/gu);
+  if(parts.length>1&&parts[0].length<=4)parts.splice(0,2,parts[0]+parts[1]);
+  if(parts.length>1&&parts.every(part=>part.length>=5&&part.length<=20)){
+   node.replaceWith(...parts.map(wrapUnit));
+  }
  }
 }
 function screen(title,hint=''){
@@ -143,8 +148,6 @@ function screen(title,hint=''){
 function setupIntroduction(){
  const trigger=document.querySelector('.about-trigger');
  const dialog=document.getElementById('about-tarot');
- markPhrases(dialog.querySelector('.intro-copy'));
- markPhrases(document.querySelector('footer details'));
  let timer;
  trigger.onclick=()=>{
   clearTimeout(timer);
@@ -396,6 +399,7 @@ async function cut(dial,cards){
  const title=room.querySelector('h1'),hint=room.querySelector('.hint');
  title.textContent='山札をそろえる';
  hint.textContent='混ぜた二十二枚の札が、ひとつの山に集まってゆく。';
+ markPhrases(hint);
  const ease='cubic-bezier(.42,0,.18,1)';
  const pitch=3;
  const faceAt=level=>'translate(-50%,-50%) translateY('+(-level*pitch)+'px) scaleY(.38)';
@@ -850,11 +854,17 @@ function summary(){
  const s=screen('総合鑑定',topic+'　／　'+picks.length+'枚引き');
  const cards=picks.map(pick=>readCard(pick,topic));
  const sections=synthesizeReading(cards,count,topic);
+ const labels=cards.map(cardLabel);
+ const labelPattern=new RegExp('((?:'+labels.join('|')+')[、。！？]*)','u');
  const a=document.createElement('article');a.className='summary-reading';
  for(const [heading,body] of sections){
   const section=document.createElement('section');
   const h=document.createElement('h2');h.textContent=heading;section.append(h);
-  for(const line of body){const p=document.createElement('p');p.textContent=line;section.append(p);}
+  for(const line of body){
+   const p=document.createElement('p');
+   line.split(labelPattern).forEach((part,i)=>p.append(i%2?wrapUnit(part):part));
+   section.append(p);
+  }
   a.append(section);
  }
  markPhrases(a);s.append(a);
