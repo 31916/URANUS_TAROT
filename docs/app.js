@@ -467,6 +467,13 @@ function turnDeckCard(index){
  deck[index]=turned;
  return turned;
 }
+function orientSlot(slot,pick){
+ const id=pick?String(pick.id):'';
+ // A replacement card must not turn back through the previous occupant's angle.
+ slot.classList.toggle('same-card',id!==''&&slot.dataset.cardId===id);
+ slot.dataset.cardId=id;
+ slot.style.transform='rotate('+(pick?pick.turns*180:0)+'deg)';
+}
 async function choose(dial,pile,done){
  const s=dial.parentElement;
  const origins=pile.map(card=>card.getBoundingClientRect());
@@ -508,7 +515,7 @@ async function choose(dial,pile,done){
    else if(i===firstEmpty)slot.classList.add('target');
    slot.classList.toggle('editing',!!pick&&pick.id===activeId);
    slot.textContent=pick&&!arriving?'':i+1;
-   slot.style.transform='rotate('+(pick?pick.turns*180:0)+'deg)';
+   orientSlot(slot,pick);
    slot.setAttribute('aria-label',(i+1)+'枚目'+(pick?'・'+(pick.reversed?'逆位置':'正位置'):'・空き'));
   });
   Array.from(grid.children).forEach((card,i)=>{
@@ -735,13 +742,13 @@ function readingGallery(stage,cards,previousPositions){
  cards.forEach((card,i)=>{
   const slot=document.createElement('div');slot.className='reading-slot';
   const face=i<=current?printedCard('cards/'+card.id+'.webp',card.name+'・'+card.sign):printedCard(back,'伏せ札');
+  if(i<=current&&card.reversed)face.classList.add('rev');
   if(i===current){
    flip=document.createElement('div');flip.className='flip';
    const inner=document.createElement('div');inner.className='flip-inner';
    face.classList.add('front');inner.append(printedCard(back,''),face);flip.append(inner);
    slot.append(flip);
   }else slot.append(face);
-  if(card.reversed)slot.firstElementChild.classList.add('rev');
   board.append(slot);
  });
  gallery.append(focus,board);stage.prepend(gallery);
@@ -828,7 +835,7 @@ function drawExtra(){
   const arriving=selected&&transfers.has(selected.card);
   slot.className='slot '+(selected?(arriving?'reserved':'back'):'target');
   slot.textContent=selected&&!arriving?'':number;
-  slot.style.transform='rotate('+(pick?pick.turns*180:0)+'deg)';
+  orientSlot(slot,pick);
   slot.disabled=controls.busy||!selected;
   if(pick)slot.setAttribute('aria-label',(pick.reversed?'逆位置':'正位置')+'・タップで半回転');
   actions.disabled=controls.busy||!selected;
