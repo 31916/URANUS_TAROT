@@ -938,9 +938,10 @@ function addShareControls(stage,cards,sections,key){
  const original=document.createElement('a');
  original.className='result-original';original.id='result-image';original.hidden=true;
  const enlarged=location.hash==='#result-image';
+ original.classList.toggle('enlarged',enlarged);
  original.href='?r='+encodeURIComponent(key)+(enlarged?'':'#result-image');
  if(!enlarged){original.target='_blank';original.rel='noopener';}
- original.setAttribute('aria-label',enlarged?'鑑定文の先頭へ':'共有画像を別のタブで開く');
+ original.setAttribute('aria-label',enlarged?'総合鑑定の先頭へ':'共有画像を別のタブで拡大');
  original.append(preview);
 
  let png;
@@ -966,21 +967,26 @@ function addShareControls(stage,cards,sections,key){
  shareControl.append(share,status);
  actions.append(shareControl,button('もう一度占う',start));
  share.disabled=true;
- stage.append(actions,original);
+ const progress=document.createElement('progress');
+ progress.className='result-progress';progress.setAttribute('aria-label','鑑定画像を作成中');
+ stage.setAttribute('aria-busy','true');
+ stage.append(progress,actions,original);
  const scene=pageMotion.signal;
- loadScript(sources.image).then(()=>{
-  if(!scene.aborted)return makeResultImage(cards,sections);
- }).then(blob=>{
+ loadScript(sources.image).then(async()=>{
   if(scene.aborted)return;
-  png=blob;
-  const url=URL.createObjectURL(blob);
-  preview.src=url;
-  original.hidden=false;share.disabled=false;
-  if(enlarged)preview.decode().then(()=>{
-   if(!scene.aborted)original.scrollIntoView({block:'start'});
-  }).catch(()=>{});
+  png=await makeResultImage(cards,sections);
+  if(scene.aborted)return;
+  const url=URL.createObjectURL(png);
   scene.addEventListener('abort',()=>URL.revokeObjectURL(url),{once:true});
+  preview.src=url;
+  await preview.decode();
+  if(scene.aborted)return;
+  original.hidden=false;
+  share.disabled=false;
  }).catch(()=>{
   if(!scene.aborted)showStatus(false,'共有画像の作成失敗');
+ }).finally(()=>{
+  progress.remove();stage.removeAttribute('aria-busy');
+  if(enlarged&&!original.hidden&&!scene.aborted)original.scrollIntoView({block:'start'});
  });
 }

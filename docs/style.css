@@ -223,6 +223,7 @@ html:has(.reading-actions h2){scroll-padding-bottom:calc(10rem + env(safe-area-i
 .result-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
 .result-actions button{min-height:44px;margin:0}
 .result-actions button:disabled{opacity:.55}
+.result-progress{display:none}
 .share-control{display:flex;align-items:center}
 .share-status svg{display:block;width:1.1em;height:1.1em;margin-inline-start:.4em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .result-original:not([hidden]){display:block;width:min(100%,393px);margin:1.25rem auto;cursor:zoom-in}
@@ -281,7 +282,7 @@ html:has(.reading-actions h2){scroll-padding-bottom:calc(10rem + env(safe-area-i
 .stage > .summary-reading p{margin:0;text-align:start;text-wrap:pretty;line-height:1.9}
 .stage > .summary-reading p + p{margin-top:1.05em}
 .stage > .summary-reading section:first-child p{font-size:1.12em;line-height:1.8}
-.result-original:target:not([hidden]){width:100%;cursor:zoom-out}
+.result-original.enlarged:not([hidden]){width:100%;cursor:zoom-out}
 
 /* Reserve the action bar's actual height, including optional-draw prompts.
    Only the reading text needs to scroll when the screen is short. */
@@ -325,6 +326,18 @@ body:has(.reading-cards){
 .stage:has(> .reading-cards) article :is(h2,h3,p){margin-block:0 .35em}
 .stage:has(> .reading-cards) article > :last-child{margin-bottom:0}
 @media(max-width:639px), (pointer:coarse) and (max-width:960px) and (max-height:500px){
+  #room:has(.stage > .summary-reading){padding:8px clamp(4px,1vw,10px) 16px}
+  .stage:has(> .summary-reading){display:flex;flex-direction:column;align-items:center;reading-flow:flex-visual}
+  .result-progress{display:block;width:6rem;height:4px;margin:1rem auto;accent-color:#decaab}
+  /* Keep the written reading accessible even when the image takes its place. */
+  #room .stage:is([aria-busy="true"],:has(> .result-original:not([hidden]))) > .summary-reading,
+  #room:has(.result-original:not([hidden])) > :is(h1,.hint){
+    position:absolute;inline-size:1px;block-size:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);
+  }
+  .result-original:not([hidden]){width:min(100%,34rem);margin:0 auto 12px}
+  .result-original.enlarged:not([hidden]){max-height:calc(100dvh - 5rem);overflow:auto}
+  .result-original.enlarged .result-preview{width:min(200%,1179px);max-width:none}
+  .result-actions{order:1}
   .reading-focus{display:block;flex:0 0 min(34cqw,55cqh,170px);aspect-ratio:10/17}
   .reading-cards .board{
     --map-card:min(13cqw,27cqh,66px);
