@@ -45,7 +45,7 @@ async function makeResultImage(cards,sections){
  const ground=getComputedStyle(document.body).backgroundColor;
  const subtitle=room.querySelector('.hint').textContent;
  const images=await Promise.all(cards.map(async card=>{
-  const image=new Image();image.src='cards/'+card.id+'.webp';await image.decode();return image;
+  const image=cardArtwork(card.id,true);await image.decode();return image;
  }));
  const canvas=document.createElement('canvas');
  // One portrait iPhone 15 frame for every spread and every source screen.
@@ -76,13 +76,13 @@ async function makeResultImage(cards,sections){
   return {blocks,padding,headingSpace,paragraphGap,height:blocks.reduce((total,b)=>total+b.height,0)};
  }
  // Measure the actual wrapped paragraphs before drawing any text.
- let size=1,limit=46;
+ let size=1,limit=46,reading;
  while(size<limit){
-  const candidate=Math.ceil((size+limit)/2);
-  if(layout(candidate).height<=panelHeight)size=candidate;
+  const candidate=Math.ceil((size+limit)/2),measured=layout(candidate);
+  if(measured.height<=panelHeight){size=candidate;reading=measured;}
   else limit=candidate-1;
  }
- const reading=layout(size);
+ reading??=layout(size);
  const extraPadding=(panelHeight-reading.height)/(2*reading.blocks.length);
  ctx.textBaseline='top';
  ctx.imageSmoothingQuality='high';

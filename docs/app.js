@@ -7,6 +7,7 @@ const bottomBar=document.querySelector('.bottom-bar');
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const previousSteps=[];
 const scripts=new Map();
+const cardArt=new Map();
 let pageMotion=new AbortController();
 let topic, count, deck, picks, current;
 
@@ -75,6 +76,11 @@ async function finishMotion(animations){
 }
 function button(label,action,cls=''){
  const b=document.createElement('button'); b.textContent=label; b.className=cls; b.onclick=action; return b;
+}
+function deckButton(index,select){
+ const card=button('',select,'back');
+ card.setAttribute('aria-label',(index+1)+'番の札');
+ return card;
 }
 function readingActions(next,label='次の札を開く',actionClass='next-action'){
  const row=document.createElement('fieldset');
@@ -173,6 +179,8 @@ function setupIntroduction(){
 }
 function start(){
  setResultAddress(null);
+ document.documentElement.classList.remove('opening-result');
+ cardArt.clear();
  previousSteps.length=0;
  navigation.hidden=true;
  topic=null; deck=[]; picks=[]; count=3; current=0;
@@ -528,6 +536,7 @@ async function choose(dial,pile,done){
  function place(deckIndex,index,source){
   picks[index]=deck[deckIndex];
   activeId=picks[index].id;
+  cardArtwork(activeId);
   if(source)transfers.add(source,slots[index]);
   render();
  }
@@ -628,16 +637,16 @@ async function choose(dial,pile,done){
   };
  });
  deck.forEach((_,i)=>{
-  const card=button('',()=>{
+  const card=deckButton(i,()=>{
    const next=picks.indexOf(null);
    if(card.disabled||next<0)return;
    place(i,next,card);
-  },'back');
+  });
   enableDrag(card,()=>!card.disabled,()=>0,dest=>{
    if(dest<0||picks[dest])return;
    place(i,dest);
   });
-  card.setAttribute('aria-label',(i+1)+'番の札');grid.append(card);
+  grid.append(card);
  });
  board.inert=true;
  // Keep the stacked sheets at their cut position while the new layout settles.
@@ -721,10 +730,30 @@ function travel(source,target){
   {transform:'translate('+x+'px,'+y+'px) rotate(0deg) scale('+target.offsetWidth/a.width+','+target.offsetHeight/a.height+')'}
  ],{duration:motionTime(620),easing:'cubic-bezier(.35,.02,.2,1)'});
 }
-function printedCard(src,alt){
+// A selected face starts loading during its flight. The export can reuse that
+// artwork; a directly opened result needs at most 270 pixels per card.
+function cardArtwork(id,forExport=false){
+ const cached=cardArt.get(id);
+ if(cached&&(!cached.complete||cached.naturalWidth))return cached;
+ const image=new Image(),base='cards/'+id;
+ if(!forExport){
+  image.sizes='min(34vw, 180px)';
+  image.srcset=base+'-320.webp 320w, '+base+'.webp 480w';
+ }
+ image.src=base+'-320.webp';
+ cardArt.set(id,image);
+ return image;
+}
+function printedCard(card,alt='伏せ札'){
  const face=document.createElement('span');
  face.className='printed-card';
- const image=new Image();image.src=src;image.alt=alt;
+ const image=card?cardArtwork(card.id):new Image();
+ if(card){
+  image.alt=card.name+'・'+card.sign;
+  face.classList.toggle('rev',card.reversed);
+ }else{
+  image.alt=alt;image.src='back.svg?v=13c236f696';
+ }
  face.append(image);
  return face;
 }
@@ -738,16 +767,14 @@ function readingGallery(stage,cards,previousPositions){
  const gallery=document.createElement('div');gallery.className='reading-cards';
  const focus=document.createElement('div');focus.className='reading-focus';
  const board=document.createElement('div');board.className='board n'+count;
- const back='back.svg?v=13c236f696';
  let flip;
  cards.forEach((card,i)=>{
   const slot=document.createElement('div');slot.className='reading-slot';
-  const face=i<=current?printedCard('cards/'+card.id+'.webp',card.name+'・'+card.sign):printedCard(back,'伏せ札');
-  if(i<=current&&card.reversed)face.classList.add('rev');
+  const face=printedCard(i<=current?card:null);
   if(i===current){
    flip=document.createElement('div');flip.className='flip';
    const inner=document.createElement('div');inner.className='flip-inner';
-   face.classList.add('front');inner.append(printedCard(back,''),face);flip.append(inner);
+   face.classList.add('front');inner.append(printedCard(null,''),face);flip.append(inner);
    slot.append(flip);
   }else slot.append(face);
   board.append(slot);
@@ -850,13 +877,14 @@ function drawExtra(){
  stage.append(board,grid);
  for(const entry of remaining){
   const index=deck.indexOf(entry);
-  const card=button('',()=>{
+  const card=deckButton(index,()=>{
    if(card.disabled)return;
    selected={index,card};
+   cardArtwork(entry.id);
    transfers.add(card,slot);render();
    slot.focus({preventScroll:true});
-  },'back');
-  card.setAttribute('aria-label',(index+1)+'番の札');grid.append(card);
+  });
+  grid.append(card);
  }
 }
 function summary(){
