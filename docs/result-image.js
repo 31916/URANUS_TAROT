@@ -66,7 +66,9 @@ async function makeResultImage(cards,sections){
   const blocks=sections.map(([label,copy],i)=>{
    const text=i===0?lead:body,lineHeight=Math.round(size*(i===0?1.86:1.65));
    ctx.font=text.font(size);
-   const paragraphs=copy.map(p=>imageTextLines(ctx,p,measure,segmenter));
+   const paragraphs=copy.map(paragraph=>
+    paragraph.split('\n').flatMap(line=>imageTextLines(ctx,line,measure,segmenter))
+   );
    const lineCount=paragraphs.reduce((total,lines)=>total+lines.length,0);
    const height=padding*2+headingSpace+lineCount*lineHeight+(paragraphs.length-1)*paragraphGap;
    return {label,text,lineHeight,paragraphs,height};

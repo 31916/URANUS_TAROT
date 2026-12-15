@@ -289,7 +289,7 @@ html:has(.reading-actions h2){scroll-padding-bottom:calc(10rem + env(safe-area-i
 .summary-reading section{padding-block:clamp(24px,4.5vw,40px)}
 .summary-reading section + section{border-top:1px solid #839f914a}
 .summary-reading h2{margin:0 0 .8em;font-size:1.34em;line-height:1.5}
-.stage > .summary-reading p{margin:0;text-align:start;text-wrap:pretty;line-height:1.9}
+.stage > .summary-reading p{margin:0;text-align:start;white-space:pre-line;text-wrap:pretty;line-height:1.9}
 .stage > .summary-reading p + p{margin-top:1.05em}
 .stage > .summary-reading section:first-child p{font-size:1.12em;line-height:1.8}
 .result-original.enlarged:not([hidden]){width:100%;cursor:zoom-out}

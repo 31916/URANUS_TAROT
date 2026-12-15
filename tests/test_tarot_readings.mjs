@@ -85,6 +85,10 @@ test('mixed draws retain the selected cards at every length and the summary stay
         assert.ok(positions.every(index => index >= 0));
         assert.equal(new Set(positions).size, length, 'each spread position starts a separate paragraph');
         for (const [i, card] of cards.entries()) {
+          const lines = paragraphs[positions[i]].split('\n');
+          assert.equal(lines.length, 2, 'the card and its interpretation share one paragraph with a single line break');
+          assert.ok(lines[0].endsWith(`${card.name}（${card.sign}）`));
+          assert.match(lines[1], /^[^\s。、]/u);
           const changed = cards.slice();
           changed[i] = readCard({...picks[i], reversed: !card.reversed}, topic);
           assert.notEqual(synthesizeReading(changed, spread, topic)[0][1][0], opening);

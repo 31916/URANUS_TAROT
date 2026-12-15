@@ -348,9 +348,9 @@ function synthesizeReading(cards, spread, topic) {
   const openingTitle = love ? 'これからの二人の関係' : '仕事・学業の見通し';
   const closingTitle = love ? '次に相手と話すときに' : 'これからの取り組み方';
   const explanation = [
-    `過去に出たのは${cardLabel(past)}。${past.reading.past}`,
-    `現在の札は${cardLabel(present)}。${present.reading.present}`,
-    `近い未来を表すのは${cardLabel(near)}。${near.reading.near}`
+    `過去に出たのは${cardLabel(past)}\n${past.reading.past}`,
+    `現在の札は${cardLabel(present)}\n${present.reading.present}`,
+    `近い未来を表すのは${cardLabel(near)}\n${near.reading.near}`
   ];
   const timeline = love ? loveTimeline : workTimeline;
   const turningPoint = timeline[past.timeTone][present.timeTone][near.timeTone];
@@ -362,11 +362,11 @@ function synthesizeReading(cards, spread, topic) {
     const bond = sharedNeeds[otherNeed][ownNeed] ?? sharedNeeds[ownNeed][otherNeed];
     const opening = `${turningPoint}、${bond}${fourth.reading.step}と、${end.reading.direction}。`;
     explanation.push(
-      `相手の気持ちに出たのは${cardLabel(other)}。「${other.reading.feeling}」と考えているのかもしれない。`,
-      `あなたの気持ちを表す${cardLabel(self)}からは、「${self.reading.feeling}」という思いが読み取れる。`
+      `相手の気持ちに出たのは${cardLabel(other)}\n「${other.reading.feeling}」と考えているのかもしれない。`,
+      `あなたの気持ちを表すのは${cardLabel(self)}\n「${self.reading.feeling}」という思いが読み取れる。`
     );
-    const guidance = `二人の接し方については、${cardLabel(fourth)}が助言の札。${fourth.reading.action}`;
-    const outlook = `関係の見通しを示すのは${cardLabel(end)}。${end.reading.outlook}${lovePassage[near.tone][end.tone]}`;
+    const guidance = `二人の接し方を示す助言の札は${cardLabel(fourth)}\n${fourth.reading.action}`;
+    const outlook = `関係の見通しを示すのは${cardLabel(end)}\n${end.reading.outlook}${lovePassage[near.tone][end.tone]}`;
     return [
       [openingTitle, [opening]],
       ['関係の変化とそれぞれの気持ち', explanation],
@@ -379,12 +379,12 @@ function synthesizeReading(cards, spread, topic) {
     opening = fifth
       ? `${turningPoint}は、${connectCaution(fourth.reading.caution)}、${fifth.reading.step}ところから始めてみて。`
       : `${turningPoint}は、${fourth.reading.caution}ことが大切だ。`;
-    explanation.push(`4枚目の${cardLabel(fourth)}は、今の状況で気をつけたいことを示す。${fourth.reading.obstacle}`);
+    explanation.push(`今の障害を表す4枚目は${cardLabel(fourth)}\n${fourth.reading.obstacle}`);
   } else {
     opening = `${past.reading.before}${present.reading.now}、${near.reading.scene}がありそうだ。`;
   }
   const guidance = fifth
-    ? `4枚目の課題への対策として出たのが、5枚目の${cardLabel(fifth)}。${fifth.reading.action}`
+    ? `4枚目の課題への対策として出たのが、5枚目の${cardLabel(fifth)}\n${fifth.reading.action}`
     : present.reading.action;
   const reflection = love ? loveReflection : workReflection;
   return [
