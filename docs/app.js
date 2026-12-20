@@ -1021,7 +1021,8 @@ function addShareControls(stage,cards,sections,key){
    const response=await fetch(imageUrl,{method:'HEAD',signal:scene});
    if(!response.ok||!response.headers.get('Content-Type')?.startsWith('image/jpeg'))throw new Error();
    const intent=new URL('https://x.com/intent/tweet');
-   intent.searchParams.set('url',resultUrl.href);
+   const spreadName=count===7?'7枚スプレッド（ヘキサグラム）':'3枚スプレッド';
+   intent.searchParams.set('text',`「天王星の占い室」で、${topic}を${spreadName}で占いました。\n${resultUrl.href}`);
    xStatus.textContent='';
    location.assign(intent.href);
   }catch{
