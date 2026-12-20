@@ -1007,7 +1007,9 @@ function addShareControls(stage,cards,sections,key){
   }finally{
    share.disabled=false;
   }
- });
+ },'copy-button');
+ share.setAttribute('aria-label',share.textContent);
+ share.prepend(status);
  const xStatus=document.createElement('span');
  xStatus.className='x-share-status';xStatus.setAttribute('role','status');
  const resultUrl=new URL('/URANUS_TAROT/', 'https://31916.ch');
@@ -1033,9 +1035,7 @@ function addShareControls(stage,cards,sections,key){
  },'x-share-button');
  const actions=document.createElement('div');
  actions.className='result-actions';
- const shareControl=document.createElement('div');shareControl.className='share-control';
- shareControl.append(share,status);
- actions.append(button('もう一度占う',start,'restart-button'),xShare,shareControl,xStatus);
+ actions.append(button('もう一度占う',start,'restart-button'),xShare,share,xStatus);
  share.disabled=true;xShare.disabled=true;
  const progress=document.createElement('progress');
  progress.className='result-progress';progress.setAttribute('aria-label','鑑定画像を作成中');
