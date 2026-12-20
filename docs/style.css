@@ -232,6 +232,8 @@ html:has(.reading-actions h2){scroll-padding-bottom:calc(10rem + env(safe-area-i
 .result-actions button:disabled{opacity:.55}
 .result-progress{display:none}
 .share-control{display:flex;align-items:center}
+.x-share-status{flex-basis:100%;color:#c4d5cd;font-size:.9rem;line-height:1.6}
+.x-share-status:empty{display:none}
 .share-status svg{display:block;width:1.1em;height:1.1em;margin-inline-start:.4em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .result-original:not([hidden]){display:block;width:min(100%,393px);margin:1.25rem auto;cursor:zoom-in}
 .result-preview{display:block;width:100%;height:auto;border:1px solid #776548}

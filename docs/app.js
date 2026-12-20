@@ -985,6 +985,12 @@ function addShareControls(stage,cards,sections,key){
  original.append(preview);
 
  let png;
+ function copyResultImage(){
+  if(!navigator.clipboard?.write||!window.ClipboardItem){
+   throw new Error('このブラウザーでは画像をコピーできません。');
+  }
+  return navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
+ }
  const share=button('画像をコピー',async()=>{
   if(!navigator.clipboard?.write||!window.ClipboardItem){
    showStatus(false,'クリップボード非対応');
@@ -993,7 +999,7 @@ function addShareControls(stage,cards,sections,key){
   status.replaceChildren();
   share.disabled=true;
   try{
-   await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
+   await copyResultImage();
    showStatus(true,'コピー完了');
   }catch{
    showStatus(false,'コピー失敗');
@@ -1001,12 +1007,43 @@ function addShareControls(stage,cards,sections,key){
    share.disabled=false;
   }
  });
+ const xStatus=document.createElement('span');
+ xStatus.className='x-share-status';xStatus.setAttribute('role','status');
+ const shareUrl=document.querySelector('link[rel="canonical"]').href;
+ const mobile=navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const xShare=button('Xで共有',async()=>{
+  xStatus.textContent='';xShare.disabled=true;
+  let popup;
+  try{
+   const file=new File([png],'uranus-tarot-result.png',{type:'image/png'});
+   const data={files:[file],text:shareUrl};
+   if(mobile&&navigator.share&&navigator.canShare?.(data)){
+    await navigator.share(data);
+   }else{
+    // Open during the click so clipboard permission does not consume activation.
+    popup=window.open('about:blank','_blank');
+    if(!popup)throw new Error('Xの投稿画面を開くには、ポップアップを許可してください。');
+    popup.opener=null;
+    await copyResultImage();
+    const intent=new URL('https://x.com/intent/tweet');
+    intent.searchParams.set('url',shareUrl);
+    popup.location.replace(intent.href);
+    xStatus.textContent='結果画像をコピーしました。Xの投稿欄に貼り付けてください。';
+   }
+  }catch(error){
+   popup?.close();
+   if(error.name!=='AbortError')xStatus.textContent=error.message||'共有できませんでした。もう一度お試しください。';
+  }finally{
+   xShare.disabled=false;
+  }
+ });
  const actions=document.createElement('div');
  actions.className='result-actions';
  const shareControl=document.createElement('div');shareControl.className='share-control';
  shareControl.append(share,status);
- actions.append(shareControl,button('もう一度占う',start));
- share.disabled=true;
+ actions.append(shareControl,xShare,button('もう一度占う',start),xStatus);
+ share.disabled=true;xShare.disabled=true;
  const progress=document.createElement('progress');
  progress.className='result-progress';progress.setAttribute('aria-label','鑑定画像を作成中');
  stage.setAttribute('aria-busy','true');
@@ -1022,7 +1059,7 @@ function addShareControls(stage,cards,sections,key){
   await preview.decode();
   if(scene.aborted)return;
   original.hidden=false;
-  share.disabled=false;
+  share.disabled=false;xShare.disabled=false;
  }).catch(()=>{
   if(!scene.aborted)showStatus(false,'共有画像の作成失敗');
  }).finally(()=>{
