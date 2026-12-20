@@ -28,7 +28,7 @@ function imageTextLines(ctx,text,width,segmenter){
  return lines;
 }
 
-async function makeResultImage(cards,sections){
+async function makeResultImage(cards,sections,wide=false){
  // Copy the displayed reading's type hierarchy and colors at a fixed export resolution.
  const article=room.querySelector('.summary-reading');
  const panel=getComputedStyle(article);
@@ -49,16 +49,18 @@ async function makeResultImage(cards,sections){
  }));
  const canvas=document.createElement('canvas');
  // One portrait iPhone 15 frame for every spread and every source screen.
- const width=canvas.width=1179,height=canvas.height=2556;
- const margin=64,measure=width-2*margin;
+ const width=1179,height=canvas.height=wide?1200:2556;
+ canvas.width=wide?2400:width;
+ const margin=64,panelLeft=wide?956:0,panelWidth=canvas.width-panelLeft,measure=panelWidth-2*margin;
  const ctx=canvas.getContext('2d',{alpha:false});
  const segmenter=Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null;
  const seven=cards.length===7;
  const positions=seven?[[1,0],[2,3],[0,3],[1,4],[0,1],[2,1],[1,2]]:[[0,0],[1,0],[2,0],[0,1],[1,1]];
  const cardWidth=seven?186:(cards.length===3?270:218),cardHeight=Math.round(cardWidth*1.73);
- const columnWidth=Math.min(measure/3,cardWidth*1.45),stepY=(cardHeight+20)/(seven?2:1);
+ const columnWidth=Math.min((width-2*margin)/3,cardWidth*1.45),stepY=(cardHeight+20)/(seven?2:1);
  const lastRow=Math.max(...positions.slice(0,cards.length).map(([,row])=>row));
- const cardTop=190,panelTop=Math.ceil(cardTop+lastRow*stepY+cardHeight+40);
+ const cardTop=190,artHeight=Math.ceil(cardTop+lastRow*stepY+cardHeight+40);
+ const panelTop=wide?36:artHeight;
  const panelHeight=height-36-panelTop;
  function layout(size){
   const padding=Math.round(size*.8),headingSpace=Math.round(size*2);
@@ -86,10 +88,15 @@ async function makeResultImage(cards,sections){
  const extraPadding=(panelHeight-reading.height)/(2*reading.blocks.length);
  ctx.textBaseline='top';
  ctx.imageSmoothingQuality='high';
- ctx.fillStyle=ground;ctx.fillRect(0,0,width,canvas.height);
- const sky=ctx.createLinearGradient(0,0,0,panelTop);
+ ctx.fillStyle=ground;ctx.fillRect(0,0,canvas.width,height);
+ ctx.save();
+ if(wide){
+  const scale=Math.min(panelLeft/width,height/artHeight);
+  ctx.translate((panelLeft-width*scale)/2,(height-artHeight*scale)/2);ctx.scale(scale,scale);
+ }
+ const sky=ctx.createLinearGradient(0,0,0,artHeight);
  sky.addColorStop(0,'#1b4248');sky.addColorStop(1,ground);
- ctx.fillStyle=sky;ctx.fillRect(0,0,width,panelTop);
+ ctx.fillStyle=sky;ctx.fillRect(0,0,width,artHeight);
  ctx.fillStyle=body.color;ctx.font='500 60px '+family;
  ctx.fillText('総合鑑定',margin,35);
  ctx.fillStyle=muted;ctx.font='32px '+family;
@@ -110,8 +117,9 @@ async function makeResultImage(cards,sections){
   ctx.drawImage(image,-w/2,-h/2,w,h);ctx.restore();
  });
 
+ ctx.restore();ctx.translate(panelLeft,0);
  ctx.fillStyle=panelColor;ctx.strokeStyle=rule;ctx.lineWidth=2;
- ctx.beginPath();ctx.roundRect(26,panelTop,width-52,panelHeight,10);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.roundRect(26,panelTop,panelWidth-52,panelHeight,10);ctx.fill();ctx.stroke();
  let top=panelTop;
  for(const block of reading.blocks){
   if(top>panelTop){ctx.fillStyle=rule;ctx.fillRect(margin,top,measure,2);}

@@ -918,6 +918,7 @@ function setResultAddress(key){
  }
  else{
   url.searchParams.delete('r');
+  url.searchParams.delete('share');
   if(url.hash==='#result-image')url.hash='';
  }
  if(url.href!==location.href)history.replaceState(history.state,'',url);
@@ -1009,31 +1010,22 @@ function addShareControls(stage,cards,sections,key){
  });
  const xStatus=document.createElement('span');
  xStatus.className='x-share-status';xStatus.setAttribute('role','status');
- const shareUrl=document.querySelector('link[rel="canonical"]').href;
- const mobile=navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||
-  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const resultUrl=new URL('/URANUS_TAROT/', 'https://31916.ch');
+ resultUrl.searchParams.set('r',key);
+ resultUrl.searchParams.set('share','1');
  const xShare=button('Xで共有',async()=>{
-  xStatus.textContent='';xShare.disabled=true;
-  let popup;
+  xShare.disabled=true;
+  xStatus.textContent='Xのプレビュー画像を準備しています。';
   try{
-   const file=new File([png],'uranus-tarot-result.png',{type:'image/png'});
-   const data={files:[file],text:shareUrl};
-   if(mobile&&navigator.share&&navigator.canShare?.(data)){
-    await navigator.share(data);
-   }else{
-    // Open during the click so clipboard permission does not consume activation.
-    popup=window.open('about:blank','_blank');
-    if(!popup)throw new Error('Xの投稿画面を開くには、ポップアップを許可してください。');
-    popup.opener=null;
-    await copyResultImage();
-    const intent=new URL('https://x.com/intent/tweet');
-    intent.searchParams.set('url',shareUrl);
-    popup.location.replace(intent.href);
-    xStatus.textContent='結果画像をコピーしました。Xの投稿欄に貼り付けてください。';
-   }
-  }catch(error){
-   popup?.close();
-   if(error.name!=='AbortError')xStatus.textContent=error.message||'共有できませんでした。もう一度お試しください。';
+   const imageUrl=new URL('preview/'+key+'.jpg',resultUrl);
+   const response=await fetch(imageUrl,{method:'HEAD',signal:scene});
+   if(!response.ok||!response.headers.get('Content-Type')?.startsWith('image/jpeg'))throw new Error();
+   const intent=new URL('https://x.com/intent/tweet');
+   intent.searchParams.set('url',resultUrl.href);
+   xStatus.textContent='';
+   location.assign(intent.href);
+  }catch{
+   if(!scene.aborted)xStatus.textContent='プレビュー画像を準備できませんでした。時間をおいてもう一度お試しください。';
   }finally{
    xShare.disabled=false;
   }
@@ -1051,13 +1043,19 @@ function addShareControls(stage,cards,sections,key){
  const scene=pageMotion.signal;
  loadScript(sources.image).then(async()=>{
   if(scene.aborted)return;
-  png=await makeResultImage(cards,sections);
+  const wide=location.hash==='#x-preview';
+  png=await makeResultImage(cards,sections,wide);
   if(scene.aborted)return;
   const url=URL.createObjectURL(png);
   scene.addEventListener('abort',()=>URL.revokeObjectURL(url),{once:true});
   preview.src=url;
   await preview.decode();
   if(scene.aborted)return;
+  if(wide){
+   preview.id='x-preview';
+   document.body.replaceChildren(preview);
+   return;
+  }
   original.hidden=false;
   share.disabled=false;xShare.disabled=false;
  }).catch(()=>{

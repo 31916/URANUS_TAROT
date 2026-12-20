@@ -591,3 +591,5 @@ body:has(.reading-cards){
   *,*::before,*::after{animation-duration:.01ms!important;transition:none!important}
   .reading-cards~article{animation-delay:0s}
 }
+
+#x-preview{display:block;position:fixed;inset:0;width:1200px;height:600px;max-width:none;margin:0}
