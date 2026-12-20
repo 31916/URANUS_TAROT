@@ -1030,7 +1030,7 @@ function addShareControls(stage,cards,sections,key){
   }finally{
    xShare.disabled=false;
   }
- });
+ },'x-share-button');
  const actions=document.createElement('div');
  actions.className='result-actions';
  const shareControl=document.createElement('div');shareControl.className='share-control';

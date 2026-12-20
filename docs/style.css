@@ -230,6 +230,8 @@ html:has(.reading-actions h2){scroll-padding-bottom:calc(10rem + env(safe-area-i
 .result-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
 .result-actions button{min-height:44px;margin:0}
 .result-actions button:disabled{opacity:.55}
+.x-share-button{display:inline-flex;align-items:center;justify-content:center;align-self:center;gap:8px;padding:0 18px;border:1px solid #888;border-radius:999px;background:#000;color:#fff;font:700 1rem/1.2 system-ui,sans-serif;white-space:nowrap}
+.x-share-button::before{content:"";width:18px;height:19px;flex:none;background:url("x-logo.svg") center/contain no-repeat}
 .result-progress{display:none}
 .share-control{display:flex;align-items:center}
 .x-share-status{flex-basis:100%;color:#c4d5cd;font-size:.9rem;line-height:1.6}
