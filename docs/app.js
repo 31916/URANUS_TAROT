@@ -1035,7 +1035,7 @@ function addShareControls(stage,cards,sections,key){
  actions.className='result-actions';
  const shareControl=document.createElement('div');shareControl.className='share-control';
  shareControl.append(share,status);
- actions.append(shareControl,xShare,button('もう一度占う',start),xStatus);
+ actions.append(button('もう一度占う',start,'restart-button'),xShare,shareControl,xStatus);
  share.disabled=true;xShare.disabled=true;
  const progress=document.createElement('progress');
  progress.className='result-progress';progress.setAttribute('aria-label','鑑定画像を作成中');
