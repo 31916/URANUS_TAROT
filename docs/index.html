@@ -20,7 +20,11 @@
 <meta name="twitter:image" content="https://31916.ch/URANUS_TAROT/link-preview.jpg">
 <meta name="twitter:image:alt" content="天王星の占い室の紋章と、扇状に重ねた「星」と「太陽」のタロットカード">
 <link rel="icon" type="image/svg+xml" href="uranus.svg?v=cc8dc8be0d">
-<script>if(new URLSearchParams(location.search).has('r'))document.documentElement.classList.add('opening-result');</script>
+<script>
+const entryParams=new URLSearchParams(location.search);
+if(entryParams.get('share')==='1')location.replace('./');
+else if(entryParams.has('r'))document.documentElement.classList.add('opening-result');
+</script>
 <link rel="stylesheet" href="style.css?v=2a7aa41515">
 <script type="application/ld+json">
 {
