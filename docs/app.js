@@ -194,13 +194,6 @@ function start(){
  leavePage();
  if(returning)room.replaceChildren(...homeContent);
  room.querySelector('.tarot-guide').open=false;
- for(const choice of room.querySelectorAll('#themes button')){
-  choice.disabled=false;
-  choice.onclick=()=>{
-   rememberStep();theme=choice.dataset.theme;topic=themes[theme].name;
-   if(themes[theme].modes.length===1)beginSpread(themes[theme].modes[0]);else spread();
-  };
- }
  if(!location.hash)room.querySelector('h1').focus();
  if(returning)spotlightHome();
 }
@@ -996,6 +989,13 @@ async function openFromAddress(){
  count=spreads[mode].size;
  current=0;deck=[];
  summary();
+}
+for(const choice of room.querySelectorAll('#themes button')){
+ choice.disabled=false;
+ choice.onclick=()=>{
+  rememberStep();theme=choice.dataset.theme;topic=themes[theme].name;
+  if(themes[theme].modes.length===1)beginSpread(themes[theme].modes[0]);else spread();
+ };
 }
 document.querySelector('#previous-step').onclick=previousStep;
 document.querySelector('#first-step').onclick=start;
