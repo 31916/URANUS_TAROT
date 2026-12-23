@@ -1046,11 +1046,15 @@ function addShareControls(stage,cards,sections,key){
  const resultUrl=new URL('/URANUS_TAROT/', 'https://31916.ch');
  resultUrl.searchParams.set('r',key);
  resultUrl.searchParams.set('share','1');
+ const imageUrl=new URL('preview/'+key+'.jpg',resultUrl);
+ if(mode==='celtic'){
+  resultUrl.searchParams.set('layout','2');
+  imageUrl.searchParams.set('layout','2');
+ }
  const xShare=button('Xで共有',async()=>{
   xShare.disabled=true;
   xStatus.textContent='Xのプレビュー画像を準備しています。';
   try{
-   const imageUrl=new URL('preview/'+key+'.jpg',resultUrl);
    await waitForShareImage(imageUrl,scene,seconds=>{
     xStatus.textContent='画像の準備を待っています。約'+seconds+'秒後に自動で再確認します。';
    });

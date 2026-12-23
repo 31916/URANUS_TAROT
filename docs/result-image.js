@@ -57,7 +57,8 @@ async function makeResultImage(cards,sections,wide=false,mode){
  const shape=shapedLayouts[mode];
  const seven=cards.length===7;
  const positions=seven?[[1,0],[2,3],[0,3],[1,4],[0,1],[2,1],[1,2]]:[[0,0],[1,0],[2,0],[0,1],[1,1]];
- const cardWidth=shape?Math.min(270,1000/shape.width,920/shape.height):seven?186:(cards.length===3?270:218),cardHeight=Math.round(cardWidth*1.73);
+ const cardWidth=shape?Math.min(270,1000/shape.width,920/shape.height):seven?186:(cards.length===3?270:218);
+ const cardHeight=mode==='celtic'?1.7*cardWidth:Math.round(cardWidth*1.73);
  const columnWidth=Math.min((width-2*margin)/3,cardWidth*1.45),stepY=(cardHeight+20)/(seven?2:1);
  const lastRow=shape?0:Math.max(...positions.slice(0,cards.length).map(([,row])=>row));
  const cardTop=190,artHeight=Math.ceil(cardTop+(shape?shape.height*cardWidth:lastRow*stepY+cardHeight)+40);
@@ -115,7 +116,9 @@ async function makeResultImage(cards,sections,wide=false,mode){
   if(mode==='celtic'&&i===1)ctx.rotate(Math.PI/2);
   if(card.reversed)ctx.rotate(Math.PI);
   ctx.shadowColor='#04161d';ctx.shadowBlur=10;ctx.shadowOffsetY=3;
-  ctx.fillStyle='#e2ceaa';ctx.fillRect(-w/2-1,-h/2-1,w+2,h+2);
+  ctx.fillStyle='#e2ceaa';
+  if(mode==='celtic')ctx.fillRect(-cardWidth/2,-cardHeight/2,cardWidth,cardHeight);
+  else ctx.fillRect(-w/2-1,-h/2-1,w+2,h+2);
   ctx.shadowColor='transparent';
   ctx.drawImage(image,-w/2,-h/2,w,h);ctx.restore();
  });
