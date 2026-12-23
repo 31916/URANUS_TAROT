@@ -9,7 +9,7 @@ const previousSteps=[];
 const scripts=new Map();
 const cardArt=new Map();
 let pageMotion=new AbortController();
-let topic, count, deck, picks, current;
+let theme, mode, topic, count, deck, picks, current, choiceLabels;
 
 function loadScript(src){
  if(!scripts.has(src)){
@@ -27,9 +27,11 @@ function loadScript(src){
  }
  return scripts.get(src);
 }
-function loadReadings(selectedTopic=topic){
- const bank=selectedTopic==='恋愛'?sources.love:sources.work;
- return Promise.all([loadScript(sources.readings),loadScript(bank)]);
+function loadReadings(selectedTheme=theme,selectedMode=mode){
+ const files=[sources.readings];
+ if(selectedTheme==='love'||selectedTheme==='work')files.push(sources[selectedTheme]);
+ if(spreads[selectedMode].roles)files.push(sources.extended);
+ return Promise.all(files.map(loadScript));
 }
 
 // Keep each completed step with its controls, including the active slot and any
@@ -37,7 +39,7 @@ function loadReadings(selectedTopic=topic){
 function rememberStep(restore){
  const content=restore?null:Array.from(room.children);
  const actions=restore?null:bottomBar.querySelector('.reading-actions');
- previousSteps.push({content,actions,restore,topic,count,deck,picks:picks.slice(),current});
+ previousSteps.push({content,actions,restore,theme,mode,choiceLabels,topic,count,deck,picks:picks.slice(),current});
  navigation.hidden=false;
 }
 function leavePage(){
@@ -49,7 +51,7 @@ function previousStep(){
  const step=previousSteps.pop();
  if(!step)return;
  setResultAddress(null);
- ({topic,count,deck,picks,current}=step);
+ ({theme,mode,choiceLabels,topic,count,deck,picks,current}=step);
  navigation.hidden=previousSteps.length===0;
  if(step.restore){
   step.restore();
@@ -183,32 +185,48 @@ function start(){
  cardArt.clear();
  previousSteps.length=0;
  navigation.hidden=true;
- topic=null; deck=[]; picks=[]; count=3; current=0;
+ topic=null;theme=null;mode=null;choiceLabels=['','']; deck=[]; picks=[]; count=3; current=0;
  leavePage();
  if(room.firstElementChild!==homeContent[0])room.replaceChildren(...homeContent);
  room.querySelector('.tarot-guide').open=false;
  for(const choice of room.querySelectorAll('.choices button')){
   choice.disabled=false;
   choice.onclick=()=>{
-   rememberStep();topic=choice.textContent.trim();
-   if(topic==='恋愛')spread();else shuffle();
+   rememberStep();theme=choice.dataset.theme;topic=themes[theme].name;
+   if(themes[theme].modes.length===1)beginSpread(themes[theme].modes[0]);else spread();
   };
  }
  if(!location.hash)room.querySelector('h1').focus();
 }
+function beginSpread(selected){
+ mode=selected;count=spreads[mode].size;
+ if(mode!=='fork'){shuffle();return;}
+ const stage=screen('比べたい二つの道','名前は任意。空欄のままでも占える。');
+ const form=document.createElement('form');form.className='choice-names';
+ const inputs=['選択肢A','選択肢B'].map((label,i)=>{
+  const field=document.createElement('label');field.textContent=label;
+  const input=document.createElement('input');input.maxLength=30;input.value=choiceLabels[i];
+  input.placeholder=i?'例：県外に出る':'例：地元に残る';
+  field.append(input);form.append(field);return input;
+ });
+ const hint=document.createElement('small');hint.textContent='入力した名前は鑑定結果と共有画像・リンクにも含まれます。';
+ const submit=document.createElement('button');submit.textContent='札を混ぜる';form.append(hint,submit);
+ form.onsubmit=e=>{e.preventDefault();rememberStep();choiceLabels=inputs.map(input=>input.value.trim());shuffle();};
+ stage.append(form);
+}
 function spread(){
- const s=screen('恋愛の占い方','今、あなたが知りたいのはどちらだろう。');
+ const s=screen(topic+'の占い方','知りたいことに合わせて選んで。');
  s.classList.add('spread-options');
- const options=[
-  {n:3,name:'3枚スプレッド',title:'恋の流れを知りたい',detail:'過去・現在・近い未来をたどり、<br>今の関係と次の一歩を読み解く。',points:[[40,50],[80,50],[120,50]]},
-  {n:7,name:'7枚ヘキサグラム',title:'ふたりの気持ちを知りたい',detail:'恋の流れにふたりの心を重ね、<br>向き合い方と恋の行く先を読み解く。',points:[[80,14],[119,71],[41,71],[80,90],[41,33],[119,33],[80,52]]}
- ];
- for(const {n,name,title,detail,points} of options){
-  const b=button('',()=>{rememberStep();count=n;shuffle();});
-  const lines=n===3?'M40 50H120':'M80 14 119 71H41ZM80 90 41 33H119Z';
-  const cards=points.map(([x,y])=>'<g transform="translate('+x+' '+y+')"><rect x="-8" y="-12" width="16" height="24" rx="2"/><path d="M0-5 3 0 0 5-3 0Z"/></g>').join('');
-  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 160 105"><path class="layout-line" d="'+lines+'"/>'+cards+'</svg><span class="spread-name">'+name+'</span><strong>'+title+'</strong><span class="spread-detail">'+detail+'</span>';
-  b.setAttribute('aria-label',name);b.lastChild.id='spread-detail-'+n;
+ for(const id of themes[theme].modes){
+  const {name,title,detail,points}=spreads[id];
+  const b=button('',()=>{rememberStep();beginSpread(id);});
+  const lines={timeline:'M40 50H120',hexagram:'M80 14 119 71H41ZM80 90 41 33H119Z',fork:'M30 21 54 52 80 82 106 52 130 21',relation:'M32 62 80 30 128 62',celtic:'M28 52H99M62 17V88M140 13V88'};
+  const cards=points.map(([x,y],i)=>'<g transform="translate('+x+' '+y+') rotate('+(id==='celtic'&&i===1?90:0)+')"><rect x="-8" y="-12" width="16" height="24" rx="2"/><path d="M0-5 3 0 0 5-3 0Z"/></g>').join('');
+  const countLabel=['celtic','fork'].includes(id)?'・'+spreads[id].size+'枚':'';
+  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 160 105"><path class="layout-line" d="'+lines[id]+'"/>'+cards+'</svg><span class="spread-name">'+name+countLabel+'</span><strong></strong><span class="spread-detail"></span>';
+  b.querySelector('strong').textContent=id==='timeline'&&theme==='love'?'恋の流れを知りたい':title;
+  b.lastChild.textContent=detail;markPhrases(b.lastChild);
+  b.setAttribute('aria-label',name);b.lastChild.id='spread-detail-'+id;
   b.setAttribute('aria-describedby',b.lastChild.id);s.append(b);
  }
 }
@@ -490,7 +508,7 @@ async function choose(dial,pile,done){
  done.remove();
  const title=room.querySelector('h1');
  title.textContent='札を卓に広げる';
- room.querySelector('.hint').textContent=topic+'　／　'+count+'枚スプレッド';
+ room.querySelector('.hint').textContent=topic+'　／　'+spreads[mode].name;
  dial.inert=true;
  dial.classList.add('dealt');
  dial.style.width=table.width+'px';
@@ -524,6 +542,9 @@ async function choose(dial,pile,done){
    else if(i===firstEmpty)slot.classList.add('target');
    slot.classList.toggle('editing',!!pick&&pick.id===activeId);
    slot.textContent=pick&&!arriving?'':i+1;
+   if(mode==='celtic'&&i===1&&slot.textContent){
+    const number=document.createElement('span');number.textContent=slot.textContent;slot.replaceChildren(number);
+   }
    orientSlot(slot,pick);
    slot.setAttribute('aria-label',(i+1)+'枚目'+(pick?'・'+(pick.reversed?'逆位置':'正位置'):'・空き'));
   });
@@ -682,12 +703,23 @@ async function choose(dial,pile,done){
  title.focus({preventScroll:true});
 }
 function motionTime(ms){return motionPreference.matches?1:ms;}
+function applySpreadLayout(board){
+ const layout=shapedLayouts[mode];
+ if(!layout)return;
+ board.classList.add('shaped',mode);
+ board.style.setProperty('--map-w',layout.width);board.style.setProperty('--map-h',layout.height);
+ Array.from(board.children).forEach((slot,i)=>{
+  const [x,y]=layout.points[i];
+  slot.style.setProperty('--col',x-.5);slot.style.setProperty('--row',y-.85);
+ });
+}
 function makeBoard(size,firstNumber=1){
  const board=document.createElement('div');board.className='board edit-board'+(size===7?' n7':'');board.style.setProperty('--slots',size);
  for(let i=0;i<size;i++){
   const slot=document.createElement('button');slot.disabled=true;
   slot.className='slot'+(i===0?' target':'');slot.textContent=firstNumber+i;board.append(slot);
  }
+ if(firstNumber===1)applySpreadLayout(board);
  return board;
 }
 // Each tap launches its card immediately. Confirmation waits for all active flights.
@@ -779,6 +811,7 @@ function readingGallery(stage,cards,previousPositions){
   }else slot.append(face);
   board.append(slot);
  });
+ applySpreadLayout(board);
  gallery.append(focus,board);stage.prepend(gallery);
  const origin=board.children[current],moving=[];
  let focusWidth;
@@ -813,7 +846,7 @@ function readingGallery(stage,cards,previousPositions){
 }
 function reveal(){
  const previousPositions=readingPositions();
- const s=screen((current+1)+'枚目　'+positionName(current,count),topic+'　／　'+(current+1)+' of '+picks.length);
+ const s=screen((current+1)+'枚目　'+roleTitle(mode,current,choiceLabels),topic+'　／　'+(current+1)+' of '+picks.length);
  const cards=picks.map(pick=>readCard(pick,topic));
  const {name,sign,keywords,meaning}=cards[current];
  const article=document.createElement('article');
@@ -825,10 +858,13 @@ function reveal(){
  const quotedKeywords=keywords.split('・').map(word=>'「'+word+'」').join('');
  section.innerHTML='<h3>'+sign+'の意味</h3><p>重要ワード '+quotedKeywords+'</p><p>'+meaning+'</p>';
  article.append(section);
- article.insertAdjacentHTML('beforeend','<h3>'+topic+'についての読み</h3><p>'+interpretPosition(cards,current,count)+'</p>');
+ const heading=document.createElement('h3');heading.textContent=topic+'についての読み';
+ const text=document.createElement('p');text.textContent=spreads[mode].roles?
+  extendedPosition(cards,current,mode,theme,choiceLabels):interpretPosition(cards,current,count);
+ article.append(heading,text);
  markPhrases(article);s.append(article);
  const finishReading=()=>{rememberStep(reveal);summary();};
- if(count===3&&current===picks.length-1&&picks.length<5){
+ if(mode==='timeline'&&current===picks.length-1&&picks.length<5){
   const q=document.createElement('h2');
   q.textContent=current===2?'今、何が壁になっているのか、もう一枚に尋ねてみる？':'その壁を越える糸口も、もう一枚に尋ねてみる？';
   markPhrases(q);
@@ -888,9 +924,9 @@ function drawExtra(){
  }
 }
 function summary(){
- const s=screen('総合鑑定',topic+'　／　'+picks.length+'枚引き');
+ const s=screen('総合鑑定',topic+'　／　'+(spreads[mode].roles?spreads[mode].name+'・'+count+'枚':picks.length+'枚引き'));
  const cards=picks.map(pick=>readCard(pick,topic));
- const sections=synthesizeReading(cards,count,topic);
+ const sections=spreads[mode].roles?extendedSummary(cards,mode,theme,choiceLabels):synthesizeReading(cards,count,topic);
  const labels=cards.map(cardLabel);
  const labelPattern=new RegExp('((?:'+labels.join('|')+')[、。！？]*)','u');
  const a=document.createElement('article');a.className='summary-reading';
@@ -905,7 +941,7 @@ function summary(){
   a.append(section);
  }
  markPhrases(a);s.append(a);
- const key=[topic==='恋愛'?'love':'work',...picks.map(p=>p.id+(p.reversed?'r':'u'))].join('.');
+ const key=makeResultKey(theme,picks,choiceLabels);
  setResultAddress(key);
  addShareControls(s,cards,sections,key);
 }
@@ -923,31 +959,17 @@ function setResultAddress(key){
  }
  if(url.href!==location.href)history.replaceState(history.state,'',url);
 }
-function decodeResult(key){
- const [theme,...tokens]=key.split('.');
- if(!['love','work'].includes(theme))return null;
- if(![3,4,5].includes(tokens.length)&&!(tokens.length===7&&theme==='love'))return null;
- const chosen=[];
- for(const token of tokens){
-  const match=/^(1[0-9]|2[01]|[0-9])([ur])$/.exec(token);
-  if(!match)return null;
-  const id=Number(match[1]);
-  if(chosen.some(card=>card.id===id))return null;
-  chosen.push({id,reversed:match[2]==='r',turns:0});
- }
- return {topic:theme==='love'?'恋愛':'仕事・学業',picks:chosen};
-}
 async function openFromAddress(){
  const key=new URL(location.href).searchParams.get('r');
  if(key===null){start();return;}
- const reading=decodeResult(key);
+ const reading=parseResultKey(key);
  if(!reading){
   const stage=screen('鑑定結果を開けませんでした','共有リンクが途中で切れていないかご確認ください。');
   stage.append(button('新しく占う',start));return;
  }
  const stage=screen('総合鑑定','鑑定結果を読み込んでいます。');
  const scene=pageMotion.signal;
- try{await loadReadings(reading.topic);}catch(error){
+ try{await loadReadings(reading.theme,reading.mode);}catch(error){
   if(!scene.aborted){
    room.querySelector('.hint').textContent=error.message;
    stage.append(button('もう一度読み込む',openFromAddress));
@@ -955,8 +977,8 @@ async function openFromAddress(){
   return;
  }
  if(scene.aborted)return;
- ({topic,picks}=reading);
- count=picks.length===7?7:3;
+ ({theme,mode,picks,labels:choiceLabels}=reading);topic=themes[theme].name;
+ count=spreads[mode].size;
  current=0;deck=[];
  summary();
 }
@@ -1023,7 +1045,7 @@ function addShareControls(stage,cards,sections,key){
    const response=await fetch(imageUrl,{method:'HEAD',signal:scene});
    if(!response.ok||!response.headers.get('Content-Type')?.startsWith('image/jpeg'))throw new Error();
    const intent=new URL('https://x.com/intent/tweet');
-   const spreadName=count===7?'7枚スプレッド（ヘキサグラム）':'3枚スプレッド';
+   const spreadName=mode==='hexagram'?'7枚スプレッド（ヘキサグラム）':spreads[mode].name;
    intent.searchParams.set('text',`「天王星の占い室」で、${topic}を${spreadName}で占いました。\n${resultUrl.href}`);
    xStatus.textContent='';
    location.assign(intent.href);
@@ -1045,7 +1067,7 @@ function addShareControls(stage,cards,sections,key){
  loadScript(sources.image).then(async()=>{
   if(scene.aborted)return;
   const wide=location.hash==='#x-preview';
-  png=await makeResultImage(cards,sections,wide);
+  png=await makeResultImage(cards,sections,wide,mode);
   if(scene.aborted)return;
   const url=URL.createObjectURL(png);
   scene.addEventListener('abort',()=>URL.revokeObjectURL(url),{once:true});

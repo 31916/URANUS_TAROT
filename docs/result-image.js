@@ -28,7 +28,7 @@ function imageTextLines(ctx,text,width,segmenter){
  return lines;
 }
 
-async function makeResultImage(cards,sections,wide=false){
+async function makeResultImage(cards,sections,wide=false,mode){
  // Copy the displayed reading's type hierarchy and colors at a fixed export resolution.
  const article=room.querySelector('.summary-reading');
  const panel=getComputedStyle(article);
@@ -54,12 +54,13 @@ async function makeResultImage(cards,sections,wide=false){
  const margin=64,panelLeft=wide?956:0,panelWidth=canvas.width-panelLeft,measure=panelWidth-2*margin;
  const ctx=canvas.getContext('2d',{alpha:false});
  const segmenter=Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null;
+ const shape=shapedLayouts[mode];
  const seven=cards.length===7;
  const positions=seven?[[1,0],[2,3],[0,3],[1,4],[0,1],[2,1],[1,2]]:[[0,0],[1,0],[2,0],[0,1],[1,1]];
- const cardWidth=seven?186:(cards.length===3?270:218),cardHeight=Math.round(cardWidth*1.73);
+ const cardWidth=shape?Math.min(270,1000/shape.width,920/shape.height):seven?186:(cards.length===3?270:218),cardHeight=Math.round(cardWidth*1.73);
  const columnWidth=Math.min((width-2*margin)/3,cardWidth*1.45),stepY=(cardHeight+20)/(seven?2:1);
- const lastRow=Math.max(...positions.slice(0,cards.length).map(([,row])=>row));
- const cardTop=190,artHeight=Math.ceil(cardTop+lastRow*stepY+cardHeight+40);
+ const lastRow=shape?0:Math.max(...positions.slice(0,cards.length).map(([,row])=>row));
+ const cardTop=190,artHeight=Math.ceil(cardTop+(shape?shape.height*cardWidth:lastRow*stepY+cardHeight)+40);
  const panelTop=wide?36:artHeight;
  const panelHeight=height-36-panelTop;
  function layout(size){
@@ -105,11 +106,13 @@ async function makeResultImage(cards,sections,wide=false){
  ctx.fillText('天王星の占い室',width-margin,52);ctx.textAlign='left';
 
  cards.forEach((card,i)=>{
-  const [col,row]=positions[i];
-  const x=width/2+(col-1)*columnWidth,top=cardTop+row*stepY;
+  const [col,row]=shape?shape.points[i]:positions[i];
+  const x=width/2+(shape?(col-shape.width/2)*cardWidth:(col-1)*columnWidth);
+  const centerY=cardTop+(shape?row*cardWidth:row*stepY+cardHeight/2);
   const image=images[i],scale=Math.min(cardWidth/image.naturalWidth,cardHeight/image.naturalHeight);
   const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
-  ctx.save();ctx.translate(x,top+cardHeight/2);
+  ctx.save();ctx.translate(x,centerY);
+  if(mode==='celtic'&&i===1)ctx.rotate(Math.PI/2);
   if(card.reversed)ctx.rotate(Math.PI);
   ctx.shadowColor='#04161d';ctx.shadowBlur=10;ctx.shadowOffsetY=3;
   ctx.fillStyle='#e2ceaa';ctx.fillRect(-w/2-1,-h/2-1,w+2,h+2);

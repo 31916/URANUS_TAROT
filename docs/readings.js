@@ -307,11 +307,11 @@ function readCard(pick, topic) {
   const card = arcana[id];
   const orientation = reversed ? 'reversed' : 'upright';
   const sense = card[orientation];
-  const readings = topic === '恋愛' ? loveReadings : workReadings;
+  const readings = topic === '恋愛' ? loveReadings : topic === '仕事・学業' ? workReadings : null;
   return {
     id, reversed, name: card.name, sign: reversed ? '逆位置' : '正位置',
     keywords: sense.keywords, meaning: sense.meaning, tone: sense.tone, timeTone: sense.timeTone ?? sense.tone,
-    reading: readings[card.name][orientation]
+    reading: readings?.[card.name][orientation]
   };
 }
 

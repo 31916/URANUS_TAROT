@@ -1,0 +1,59 @@
+'use strict';
+
+const spreads = {
+ timeline: {name:'3枚スプレッド', size:3, title:'これまでと、これからを知りたい', detail:'過去・現在・近い未来をたどり、次の一歩を読む。', points:[[40,50],[80,50],[120,50]]},
+ hexagram: {name:'7枚ヘキサグラム', size:7, title:'ふたりの気持ちを知りたい', detail:'恋の流れにふたりの心を重ね、向き合い方と恋の行く先を読む。', points:[[80,14],[119,71],[41,71],[80,90],[41,33],[119,33],[80,52]]},
+ relation: {name:'関係を読む3枚', size:3, title:'相手との関わり方を考えたい', detail:'大切にしたいこと、二人の間で起きていること、次の関わり方を読む。', points:[[32,62],[80,30],[128,62]], roles:['大切にしたいこと','二人の間で起きていること','次の関わり方']},
+ fork: {name:'二者択一', size:5, title:'二つの道を比べたい', detail:'それぞれの道の入口と少し先を見て、自分の選ぶ基準を探す。', points:[[80,82],[54,52],[30,21],[106,52],[130,21]], roles:['選ぶときの軸','Aを選んだ直後','Aの少し先','Bを選んだ直後','Bの少し先']},
+ celtic: {name:'ケルト十字', size:10, title:'悩みの背景まで知りたい', detail:'望みと現実、自分と周囲を照らし合わせ、今の道の行く先を読む。', points:[[62,48],[65,55],[62,17],[62,88],[28,52],[99,52],[140,88],[140,63],[140,38],[140,13]], roles:['今の状況','交差する課題','目指していること','事の土台','過ぎつつある影響','近い未来','自分の立場','周囲の状況','期待と不安','今のまま進んだ先']},
+ daily: {name:'ワンオラクル', size:1, title:'今日の一枚', points:[[80,50]],roles:['今日の一枚']}
+};
+const themes = {
+ work:{name:'仕事・学業', modes:['timeline','celtic']},
+ love:{name:'恋愛', modes:['timeline','hexagram','celtic']},
+ social:{name:'人間関係', modes:['relation','celtic']},
+ path:{name:'進路・人生の選択', modes:['fork','celtic']},
+ daily:{name:'今日の一枚', modes:['daily']}
+};
+
+// Coordinates in card widths. The table, the reveal and the exported image use the same map.
+const shapedLayouts = {
+ daily:{width:1,height:1.7,points:[[.5,.85]]},
+ relation:{width:3.5,height:2.65,points:[[.5,1.8],[1.75,.85],[3,1.8]]},
+ fork:{width:4.9,height:4.75,points:[[2.45,3.9],[1.43,2.38],[.5,.85],[3.47,2.38],[4.4,.85]]},
+ celtic:{width:5.65,height:7.25,points:[[2,3.45],[2,3.82],[2,1.46],[2,5.8],[.5,3.64],[3.52,3.64],[5.14,6.4],[5.14,4.55],[5.14,2.7],[5.14,.85]]}
+};
+
+function modeForDraw(theme,n){
+ if(!Object.hasOwn(themes,theme))return null;
+ return themes[theme].modes.find(mode=>spreads[mode].size===n || (mode==='timeline' && [4,5].includes(n)))||null;
+}
+function choiceTitle(labels,i){return labels[i] || (i===0?'選択肢A':'選択肢B');}
+function roleTitle(mode,index,labels){
+ if(mode==='fork' && index>0){
+  const name=choiceTitle(labels,index<3?0:1);
+  return '「'+name+'」'+(index%2?'を選んだ直後':'の少し先');
+ }
+ return spreads[mode].roles?.[index] ?? positionName(index,spreads[mode].size);
+}
+function makeResultKey(theme,picks,labels){
+ const key=[theme,...picks.map(p=>p.id+(p.reversed?'r':'u'))].join('.');
+ if(!labels.some(Boolean))return key;
+ return key+'~'+labels.map(value=>Array.from(new TextEncoder().encode(value),n=>n.toString(16).padStart(2,'0')).join('')).join('~');
+}
+function parseResultKey(key){
+ if(key.length>560)return null;
+ const [draw,...encoded]=key.split('~');
+ const [theme,...tokens]=draw.split('.');
+ const mode=modeForDraw(theme,tokens.length);
+ if(!mode || !tokens.every(t=>/^(?:[0-9]|1[0-9]|2[01])[ur]$/.test(t)))return null;
+ const picks=tokens.map(t=>({id:Number(t.slice(0,-1)),reversed:t.endsWith('r'),turns:0}));
+ if(new Set(picks.map(p=>p.id)).size!==picks.length)return null;
+ let labels=['',''];
+ if(encoded.length){
+  if(mode!=='fork'||encoded.length!==2||!encoded.every(s=>/^(?:[0-9a-f]{2}){0,120}$/.test(s)))return null;
+  try{labels=encoded.map(s=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(s.match(/../g)||[],v=>parseInt(v,16))));}catch{return null;}
+  if(labels.some(s=>s.length>30||/[\u0000-\u001f\u007f]/u.test(s)))return null;
+ }
+ return {theme,mode,labels,picks};
+}

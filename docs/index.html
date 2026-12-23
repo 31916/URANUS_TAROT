@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>タロット占い（無料）｜恋愛・仕事・学業｜天王星の占い室</title>
-<meta name="description" content="大アルカナ22枚から自分でカードを引くタロット占い。恋愛は3枚引き・7枚引き、仕事・学業は3枚引き。会員登録なしで、一枚ずつの読み解きから総合鑑定まで無料で楽しめます。">
+<title>タロット占い（無料）｜恋愛・仕事・進路・人間関係｜天王星の占い室</title>
+<meta name="description" content="大アルカナ22枚から自分でカードを引くタロット占い。恋愛、仕事・学業、人間関係、進路を、ケルト十字や二者択一で読み解きます。会員登録なしで、一枚ずつの読み解きから総合鑑定まで無料で楽しめます。">
 <link rel="canonical" href="https://31916.ch/URANUS_TAROT/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:title" content="タロット占い（無料）｜恋愛・仕事・学業｜天王星の占い室">
-<meta property="og:description" content="自分で選ぶ大アルカナ22枚の無料タロット占い。恋愛は3枚引きと7枚引き、仕事・学業は3枚引きで占えます。">
+<meta property="og:title" content="タロット占い（無料）｜恋愛・仕事・進路・人間関係｜天王星の占い室">
+<meta property="og:description" content="自分で選ぶ大アルカナ22枚の無料タロット占い。今日の一枚からケルト十字まで、気になるテーマを選べます。">
 <meta property="og:url" content="https://31916.ch/URANUS_TAROT/">
 <meta property="og:image" content="https://31916.ch/URANUS_TAROT/link-preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -25,14 +25,14 @@ const entryParams=new URLSearchParams(location.search);
 if(entryParams.get('share')==='1')location.replace('./');
 else if(entryParams.has('r'))document.documentElement.classList.add('opening-result');
 </script>
-<link rel="stylesheet" href="style.css?v=1043562343">
+<link rel="stylesheet" href="style.css?v=1e6309dea9">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "天王星の占い室",
   "url": "https://31916.ch/URANUS_TAROT/",
-  "description": "大アルカナ22枚を自分で選び、恋愛や仕事・学業を占う無料のタロット占い。",
+  "description": "大アルカナ22枚を自分で選び、恋愛、仕事・学業、人間関係、進路や今日の過ごし方を占う無料のタロット占い。",
   "applicationCategory": "EntertainmentApplication",
   "browserRequirements": "JavaScript",
   "inLanguage": "ja",
@@ -41,7 +41,8 @@ else if(entryParams.has('r'))document.documentElement.classList.add('opening-res
   "image": "https://31916.ch/URANUS_TAROT/link-preview.jpg"
 }
 </script>
-<script defer src="app.js?v=16533a4178" data-love="love.js?v=48c0e529de" data-work="work.js?v=ba8f88eef7" data-image="result-image.js?v=17875c9a49" data-readings="readings.js?v=3d6f5ab630">
+<script defer src="spreads.js?v=b6d2524100"></script>
+<script defer data-extended="extended-readings.js?v=5d3790cc4b" src="app.js?v=32e04a6a69" data-love="love.js?v=48c0e529de" data-work="work.js?v=ba8f88eef7" data-image="result-image.js?v=8b91debbcb" data-readings="readings.js?v=289eb122b9">
 </script>
 </head>
 <body>
@@ -57,8 +58,11 @@ else if(entryParams.has('r'))document.documentElement.classList.add('opening-res
   <h1 tabindex="-1">自分で引くタロット占い</h1>
   <p class="hint">会員登録は不要。総合鑑定まで無料です。<wbr>占いたいテーマを選んで。</p>
   <div id="themes" class="choices" tabindex="-1">
-    <button type="button" disabled><img src="cards/9.webp" width="480" height="821" loading="lazy" srcset="cards/9-160.webp 160w, cards/9-320.webp 320w, cards/9.webp 480w" sizes="auto, min(47vw, max(76px, 42svh - 46px), 370px)" alt="">仕事・学業</button>
-    <button type="button" disabled><img src="cards/6.webp" width="480" height="821" loading="lazy" srcset="cards/6-160.webp 160w, cards/6-320.webp 320w, cards/6.webp 480w" sizes="auto, min(47vw, max(76px, 42svh - 46px), 370px)" alt="">恋愛</button>
+    <button type="button" data-theme="work" disabled><img src="cards/9-320.webp" srcset="cards/9-320.webp 320w, cards/9.webp 480w" sizes="(max-width:639px) 30vw, 190px" width="480" height="821" alt=""><span class="theme-name">仕事・学業</span></button>
+    <button type="button" data-theme="love" disabled><img src="cards/6-320.webp" srcset="cards/6-320.webp 320w, cards/6.webp 480w" sizes="(max-width:639px) 30vw, 190px" width="480" height="821" alt=""><span class="theme-name">恋愛</span></button>
+    <button type="button" data-theme="social" disabled><img src="cards/14-320.webp" srcset="cards/14-320.webp 320w, cards/14.webp 480w" sizes="(max-width:639px) 30vw, 190px" width="480" height="821" alt=""><span class="theme-name">人間関係</span></button>
+    <button type="button" data-theme="path" aria-label="進路・人生の選択" disabled><img src="cards/7-320.webp" srcset="cards/7-320.webp 320w, cards/7.webp 480w" sizes="(max-width:639px) 30vw, 190px" width="480" height="821" alt=""><span class="theme-name">進路・<wbr><span class="wrap-unit">人生の選択</span></span></button>
+    <button type="button" data-theme="daily" disabled><img src="cards/17-320.webp" srcset="cards/17-320.webp 320w, cards/17.webp 480w" sizes="(max-width:639px) 30vw, 190px" width="480" height="821" alt=""><span class="theme-name">今日の一枚</span></button>
   </div>
   <noscript><p>札を混ぜて占うには、ブラウザーのJavaScriptを有効にしてください。</p></noscript>
   <details class="tarot-guide">
@@ -67,6 +71,8 @@ else if(entryParams.has('r'))document.documentElement.classList.add('opening-res
     <p>これまでの関係を振り返り、次の一歩を考えたいときは3枚引き。過去・現在・近い未来の順に読みます。相手の気持ちと自分の気持ちを見比べたいときは、7枚を六芒星に並べるヘキサグラム。二人の接し方や関係の見通しまで読み解きます。</p>
     <h2>仕事や学業の悩みは、どう占う？</h2>
     <p>「仕事・学業」を選び、気になる課題をひとつ思い浮かべます。3枚の札で、これまでの経緯と現状、近い未来を読みます。何が妨げになっているか知りたいときは4枚目を、その解決の糸口を知りたいときは5枚目を追加できます。</p>
+    <h2>どの占い方を選ぶ？</h2>
+    <p>気軽に占うなら「今日の一枚」、人との距離に迷ったら「関係を読む3枚」。進路の二つの候補を比べるなら「二者択一」で、それぞれを選んだ直後と少し先を読みます。複雑な悩みをじっくり考えたいときは「ケルト十字」で、現在の状況から周囲の影響、今後の見通しまで10枚で読み解けます。</p>
     <h2>カードの向きは自分で変えられる？</h2>
     <p>22枚を混ぜた時点で、札ごとに正位置か逆位置かがランダムに決まります。好きな札を選んだら、配置した札をタップして半回転できます。めくると、その向きでの意味と重要ワードが表示され、最後に選んだ札をつなげた総合鑑定が読めます。</p>
     <p><a href="#themes">占うテーマを選ぶ</a></p>
