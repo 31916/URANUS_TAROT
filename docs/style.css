@@ -6,13 +6,20 @@ header,footer{padding:clamp(5px,1.4svh,16px) 6vw;color:#decaab;letter-spacing:.1
 header{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:.7em;background-color:#0c262e;border-bottom:1px solid #9bb8a838}
 .bottom-bar{position:sticky;bottom:0;z-index:11;background:#0c262e}
 footer{
-  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.5rem 1rem;
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:baseline;gap:.5rem clamp(.4rem,1.5vw,1rem);
   background-color:#0c262e;
   border-top:1px solid #9bb8a838;border-bottom:env(safe-area-inset-bottom,0px) solid #0c262e;
   font-size:.85rem;
 }
+.creator-credit{white-space:nowrap;letter-spacing:.05em}
+footer details[open]{grid-column:1/-1;max-height:min(35dvh,16rem);overflow:auto;overscroll-behavior:contain}
+footer:has(details[open]) .creator-credit{grid-column:2}
 footer a{color:#ebd6b2}
-footer .privacy-policy-link{grid-column:1/-1;justify-self:center;font-size:.75rem;letter-spacing:.05em}
+footer .privacy-policy-link{font-size:.75rem;letter-spacing:.05em}
+@media(max-width:400px){
+  footer{padding-inline:10px}
+  footer summary,.creator-credit{font-size:.75rem;letter-spacing:normal}
+}
 summary{cursor:pointer}
 .about-trigger{
   position:relative;
@@ -50,9 +57,6 @@ summary{cursor:pointer}
   header:has(.reading-nav:not([hidden])) .room-name{font-size:.78rem;letter-spacing:0}
   .reading-nav:not([hidden]) + .about-trigger{font-size:.75rem;letter-spacing:0}
 }
-.creator-credit{white-space:nowrap;letter-spacing:.05em}
-footer details[open]{grid-column:1/-1;max-height:min(35dvh,16rem);overflow:auto;overscroll-behavior:contain}
-footer:has(details[open]) .creator-credit{grid-column:2}
 body{
   display:grid;
   grid-template-columns:minmax(0,1fr);
