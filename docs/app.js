@@ -60,6 +60,7 @@ function previousStep(){
   room.replaceChildren(...step.content);
   if(step.actions)bottomBar.prepend(step.actions);
   room.querySelector('h1').focus();
+  if(room.firstElementChild===homeContent[0])spotlightHome();
  }
 }
 async function finishMotion(animations){
@@ -176,8 +177,11 @@ function setupIntroduction(){
   trigger.classList.add('spotlit');
   timer=setTimeout(()=>trigger.classList.remove('spotlit'),3000);
  }
- if(document.hidden)document.addEventListener('visibilitychange',spotlightFirstVisit);
- else spotlightFirstVisit();
+ return ()=>{
+  if(document.hidden)document.addEventListener('visibilitychange',spotlightFirstVisit,{signal:pageMotion.signal});
+  else spotlightFirstVisit();
+  pageMotion.signal.addEventListener('abort',()=>{clearTimeout(timer);trigger.classList.remove('spotlit');},{once:true});
+ };
 }
 function start(){
  setResultAddress(null);
@@ -197,6 +201,7 @@ function start(){
   };
  }
  if(!location.hash)room.querySelector('h1').focus();
+ spotlightHome();
 }
 function beginSpread(selected){
  mode=selected;count=spreads[mode].size;
@@ -950,13 +955,6 @@ function summary(){
   a.append(section);
  }
  const key=makeResultKey(theme,picks,choiceLabels);
- if(mode==='daily'){
-  const art=document.createElement('a');art.className='daily-result-card';
-  art.href='?r='+encodeURIComponent(key)+'#result-image';
-  art.target='_blank';art.rel='noopener';
-  art.setAttribute('aria-label',cards[0].name+'・'+cards[0].sign+'の鑑定画像を拡大');
-  art.append(printedCard(cards[0]));s.append(art);
- }
  markPhrases(a);s.append(a);
  setResultAddress(key);
  addShareControls(s,cards,sections,key);
@@ -970,7 +968,7 @@ function setResultAddress(key){
  }
  else{
   url.searchParams.delete('r');
-  url.searchParams.delete('share');
+  for(const param of ['share','img','layout'])url.searchParams.delete(param);
   if(url.hash==='#result-image')url.hash='';
  }
  if(url.href!==location.href)history.replaceState(history.state,'',url);
@@ -1000,8 +998,8 @@ async function openFromAddress(){
 }
 document.querySelector('#previous-step').onclick=previousStep;
 document.querySelector('#first-step').onclick=start;
+const spotlightHome=setupIntroduction();
 openFromAddress();
-setupIntroduction();
 
 function addShareControls(stage,cards,sections,key){
  const status=document.createElement('span');
@@ -1069,8 +1067,8 @@ function addShareControls(stage,cards,sections,key){
    intent.searchParams.set('text',`「天王星の占い室」で、${topic}を${spreadName}で占いました。\n${resultUrl.href}`);
    xStatus.textContent='';
    location.assign(intent.href);
-  }catch{
-   if(!scene.aborted)xStatus.textContent='この鑑定の共有画像を保存できませんでした。';
+  }catch(error){
+   if(!scene.aborted)xStatus.textContent=error.message==='SHARE_CAPACITY'?'共有画像の保存先が満杯です。画像をコピーできます。':'この鑑定の共有画像を保存できませんでした。';
   }finally{
    xShare.disabled=false;
   }
@@ -1082,29 +1080,42 @@ function addShareControls(stage,cards,sections,key){
  const progress=document.createElement('progress');
  progress.className='result-progress';progress.setAttribute('aria-label','鑑定画像を作成中');
  stage.setAttribute('aria-busy','true');
- stage.append(progress,actions,original);
+ stage.append(progress,original,actions);
  const scene=pageMotion.signal;
- loadScript(sources.image).then(async()=>{
-  if(scene.aborted)return;
-  const wide=location.hash==='#x-preview';
-  png=await makeResultImage(cards,sections,wide,mode);
-  if(scene.aborted)return;
-  const url=URL.createObjectURL(png);
-  scene.addEventListener('abort',()=>URL.revokeObjectURL(url),{once:true});
-  preview.src=url;
-  await preview.decode();
-  if(scene.aborted)return;
+ const wide=location.hash==='#x-preview';
+ let revision=0,objectUrl,observer,lastWidth;
+ scene.addEventListener('abort',()=>{
+  observer?.disconnect();
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+ },{once:true});
+ async function render(){
+  const width=Math.max(1,Math.round(stage.getBoundingClientRect().width));
+  if(width===lastWidth||scene.aborted)return;
+  lastWidth=width;
+  const version=++revision;
+  const blob=await makeResultImage(cards,sections,wide,mode,width);
+  if(scene.aborted||version!==revision)return;
+  const url=URL.createObjectURL(blob);
+  const loaded=new Image();loaded.src=url;
+  try{await loaded.decode();}catch(error){URL.revokeObjectURL(url);throw error;}
+  if(scene.aborted||version!==revision){URL.revokeObjectURL(url);return;}
+  const previous=objectUrl;
+  objectUrl=url;preview.src=url;png=blob;
+  if(previous)URL.revokeObjectURL(previous);
   if(wide){
-   preview.id='x-preview';
-   document.body.replaceChildren(preview);
-   return;
+   preview.id='x-preview';document.body.replaceChildren(preview);return;
   }
   original.hidden=false;
   share.disabled=false;xShare.disabled=false;
- }).catch(()=>{
-  if(!scene.aborted)showStatus(false,'共有画像の作成失敗');
- }).finally(()=>{
+ }
+ function failed(){if(!scene.aborted)showStatus(false,'共有画像の作成失敗');}
+ loadScript(sources.image).then(async()=>{
+  if(scene.aborted)return;
+  await render();
+  if(scene.aborted||wide)return;
+  observer=new ResizeObserver(()=>render().catch(failed));observer.observe(stage);
+  if(enlarged)original.scrollIntoView({block:'start'});
+ }).catch(failed).finally(()=>{
   progress.remove();stage.removeAttribute('aria-busy');
-  if(enlarged&&!original.hidden&&!scene.aborted)original.scrollIntoView({block:'start'});
  });
 }

@@ -28,7 +28,7 @@ function imageTextLines(ctx,text,width,segmenter){
  return lines;
 }
 
-async function makeResultImage(cards,sections,wide=false,mode){
+async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
  // Copy the displayed reading's type hierarchy and colors at a fixed export resolution.
  const article=room.querySelector('.summary-reading');
  const panel=getComputedStyle(article);
@@ -48,11 +48,12 @@ async function makeResultImage(cards,sections,wide=false,mode){
   const image=cardArtwork(card.id,true);await image.decode();return image;
  }));
  const canvas=document.createElement('canvas');
- const width=1179;
- canvas.width=wide?2400:width;
+ const width=1179; // Coordinate system of the spread.
+ canvas.width=wide?2400:Math.round(displayWidth*3);
+ const sideBySide=!wide&&displayWidth>=680;
  // Three-card readings use a column for each section of the full reading.
  const columns=wide&&cards.length===3?[0,752,1696,2400]:null;
- const margin=columns?32:64,panelLeft=wide?1000:0,panelWidth=canvas.width-panelLeft;
+ const margin=columns?32:64,panelLeft=wide?1000:sideBySide?Math.round(canvas.width*.34):0,panelWidth=canvas.width-panelLeft;
  const ctx=canvas.getContext('2d',{alpha:false});
  const segmenter=Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null;
  const shape=shapedLayouts[mode];
@@ -68,7 +69,7 @@ async function makeResultImage(cards,sections,wide=false,mode){
  const artHeight=Math.ceil(cardTop+cardAreaHeight+(wide?0:40));
 
  // The type is fixed for each format; measure the copy before sizing the page.
- const size=wide?46:54,padding=wide?32:42,paragraphGap=columns?20:28;
+ const size=wide?46:Math.round(Math.min(54,Math.max(45,displayWidth*.1))),padding=wide?32:42,paragraphGap=columns?20:28;
  const headingHeight=Math.ceil(size*1.9),lineHeight=Math.ceil(size*(columns?1.4:1.65));
  const visibleSections=wide&&cards.length>3?sections.slice(0,1):sections;
  const blocks=visibleSections.map(([label,copy],i)=>{
@@ -83,8 +84,9 @@ async function makeResultImage(cards,sections,wide=false,mode){
   return {titles,paragraphs,height,left,measure};
  });
  const textHeight=blocks.reduce((n,b)=>n+b.height,0);
- const height=canvas.height=wide?1200:artHeight+textHeight+36;
- const panelTop=wide?(height-textHeight)/2:artHeight;
+ const contentTop=172;
+ const height=canvas.height=wide?1200:sideBySide?contentTop+Math.max(textHeight,cardAreaHeight*(panelLeft-80)/artWidth+64)+36:artHeight+textHeight+36;
+ const panelTop=wide?(height-textHeight)/2:sideBySide?contentTop:artHeight;
  const artPanelWidth=columns?columns[1]:panelLeft;
  const artPanelHeight=columns?Math.min(height-blocks[0].height-64,(artPanelWidth-2*margin)*cardAreaHeight/artWidth):height;
  const artPanelTop=columns?(height-artPanelHeight-blocks[0].height)/2:0;
@@ -103,7 +105,15 @@ async function makeResultImage(cards,sections,wide=false,mode){
   ctx.fillStyle=muted;ctx.font='32px '+family;
   ctx.fillText(subtitle,margin,123);
   ctx.textAlign='right';ctx.font='26px '+family;ctx.fillStyle=heading.color;
-  ctx.fillText('天王星の占い室',width-margin,52);ctx.textAlign='left';
+  ctx.fillText('天王星の占い室',canvas.width-margin,52);ctx.textAlign='left';
+  if(sideBySide){
+   const scale=(panelLeft-80)/artWidth;
+   ctx.translate(panelLeft/2,contentTop+32);ctx.scale(scale,scale);ctx.translate(-width/2,-cardTop);
+  }else{
+   ctx.translate(canvas.width/2,0);
+   const scale=Math.min(1,(canvas.width-72)/artWidth);
+   ctx.translate(0,cardTop);ctx.scale(scale,scale);ctx.translate(-width/2,-cardTop);
+  }
  }
 
  cards.forEach((card,i)=>{
@@ -126,7 +136,7 @@ async function makeResultImage(cards,sections,wide=false,mode){
  ctx.restore();
  if(!wide){
   ctx.fillStyle=panelColor;ctx.strokeStyle=rule;ctx.lineWidth=2;
-  ctx.beginPath();ctx.roundRect(26,panelTop,panelWidth-52,textHeight,10);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.roundRect(panelLeft+26,panelTop,panelWidth-52,textHeight,10);ctx.fill();ctx.stroke();
  }
  let top=panelTop;
  for(const [i,block] of blocks.entries()){
@@ -172,6 +182,7 @@ async function saveShareImage(url,jpeg,signal,onWait){
    }
    throw new Error('Invalid preview image');
   }
+  if(response?.status===409)throw new Error('SHARE_CAPACITY');
   if(response && response.status!==408 && response.status!==429 && response.status<500){
    throw new Error('Preview unavailable');
   }

@@ -251,7 +251,7 @@ html:has(.reading-actions h2){scroll-padding-bottom:calc(10rem + env(safe-area-i
 .x-share-status{grid-column:1/-1;color:#c4d5cd;font-size:.9rem;line-height:1.6}
 .x-share-status:empty{display:none}
 .share-status svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.result-original:not([hidden]){display:block;width:min(100%,393px);margin:1.25rem auto;cursor:zoom-in}
+.result-original:not([hidden]){display:block;width:100%;margin:0 auto 1.25rem;cursor:zoom-in}
 .result-preview{display:block;width:100%;height:auto;border:1px solid #776548}
 .flip{perspective:550px}
 .flip-inner > .printed-card{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden}
@@ -311,6 +311,12 @@ html:has(.reading-actions h2){scroll-padding-bottom:calc(10rem + env(safe-area-i
 .summary-reading h2{margin:0 0 .8em;font-size:1.34em;line-height:1.5}
 .stage > .summary-reading p{margin:0;text-align:start;white-space:pre-line;text-wrap:pretty;line-height:1.9}
 .stage > .summary-reading p + p{margin-top:1.05em}
+/* The displayed result and the clipboard use the same image at every width.
+   Keep the text available for screen readers and as an encoding fallback. */
+#room .stage:has(> .result-original:not([hidden])) > .summary-reading,
+#room:has(.result-original:not([hidden])) > :is(h1,.hint){
+ position:absolute;inline-size:1px;block-size:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);
+}
 .result-original.enlarged:not([hidden]){width:100%;cursor:zoom-out}
 
 /* Reserve the action bar's actual height, including optional-draw prompts.
@@ -363,17 +369,8 @@ body:has(.reading-cards){
   .reading-actions .result-action{grid-area:2/3}
   html:has(.reading-actions h2){scroll-padding-bottom:calc(7rem + env(safe-area-inset-bottom,0px))}
   #room:has(.stage > .summary-reading){padding:8px clamp(4px,1vw,10px) 16px}
-  .stage:has(> .summary-reading){display:flex;flex-direction:column;align-items:center;reading-flow:flex-visual}
-  .result-progress{display:block;width:6rem;height:4px;margin:1rem auto;accent-color:#decaab}
-  /* Keep the written reading accessible even when the image takes its place. */
-  #room .stage:is([aria-busy="true"],:has(> .result-original:not([hidden]))) > .summary-reading,
-  #room:has(.result-original:not([hidden])) > :is(h1,.hint){
-    position:absolute;inline-size:1px;block-size:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);
-  }
-  .result-original:not([hidden]){width:min(100%,34rem);margin:0 auto 12px}
   .result-original.enlarged:not([hidden]){max-height:calc(100dvh - 5rem);overflow:auto}
   .result-original.enlarged .result-preview{width:min(200%,1179px);max-width:none}
-  .result-actions{order:1}
   .reading-focus{display:block;flex:0 0 min(34cqw,55cqh,170px);aspect-ratio:10/17}
   .reading-cards .board{
     --map-card:min(13cqw,27cqh,66px);
@@ -647,16 +644,3 @@ body:has(.reading-cards){
 /* A one-card reading has no separate map to consult. */
 .reading-cards:has(.daily) .reading-focus{display:none}
 .reading-cards .board.daily{--unit:min(230px,86cqw,calc(95cqh / var(--map-h)))}
-.daily-result-card{display:none}
-@media(min-width:640px) and (min-height:501px), (min-width:961px){
-  #room:has(.stage > .daily-result-card){max-width:54rem}
-  .stage:has(.daily-result-card):not(:has(.enlarged)){
-    display:grid;grid-template-columns:minmax(120px,3fr) minmax(0,7fr);
-    align-items:center;gap:clamp(16px,3vw,34px);padding-top:1rem;
-  }
-  .daily-result-card{display:block;width:min(100%,200px);justify-self:center;cursor:zoom-in}
-  .stage:has(.daily-result-card):not(:has(.enlarged)) > .summary-reading{margin:0}
-  .stage:has(.daily-result-card) > .result-actions{grid-column:1/-1}
-  .stage:has(.daily-result-card) .result-original:not(.enlarged),
-  .stage:has(.enlarged) .daily-result-card{display:none}
-}
