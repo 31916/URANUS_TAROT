@@ -755,11 +755,12 @@ function flyingCard(bounds){
 function travel(source,target){
  const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
  const card=flyingCard(a);
+ const angle=getComputedStyle(target).rotate;
  const x=b.left+b.width/2-a.left-a.width/2,y=b.top+b.height/2-a.top-a.height/2;
  return card.animate([
   {transform:'none'},
   {transform:'translate('+x*.48+'px,'+(y*.5-18)+'px) rotate(-5deg) scale(1.12)',boxShadow:'0 16px 22px #15101dc0'},
-  {transform:'translate('+x+'px,'+y+'px) rotate(0deg) scale('+target.offsetWidth/a.width+','+target.offsetHeight/a.height+')'}
+  {transform:'translate('+x+'px,'+y+'px) rotate('+(angle==='none'?'0deg':angle)+') scale('+target.offsetWidth/a.width+','+target.offsetHeight/a.height+')'}
  ],{duration:motionTime(620),easing:'cubic-bezier(.35,.02,.2,1)'});
 }
 // A selected face starts loading during its flight. The export can reuse that
@@ -789,11 +790,19 @@ function printedCard(card,alt='伏せ札'){
  face.append(image);
  return face;
 }
+function readingPose(element){
+ const rect=element.getBoundingClientRect(),style=getComputedStyle(element);
+ return {
+  x:rect.left+rect.width/2,y:rect.top+rect.height/2,
+  width:parseFloat(style.width)*(parseFloat(style.scale)||1),
+  angle:parseFloat(style.rotate)||0
+ };
+}
 function readingPositions(){
  const focus=room.querySelector('.reading-focus');
  if(!focus?.firstElementChild||motionPreference.matches)return [];
  const board=focus.parentElement.querySelector('.board');
- return Array.from(board.children,slot=>(slot.firstElementChild?slot:focus).getBoundingClientRect());
+ return Array.from(board.children,slot=>readingPose(slot.firstElementChild?slot:focus));
 }
 function readingGallery(stage,cards,previousPositions){
  const gallery=document.createElement('div');gallery.className='reading-cards';
@@ -827,12 +836,12 @@ function readingGallery(stage,cards,previousPositions){
  if(focus.contains(flip)&&!motionPreference.matches){
   Array.from(board.children).forEach((slot,i)=>{
    const target=slot===origin?focus:slot;
-   const from=previousPositions[i]??slot.getBoundingClientRect(),to=target.getBoundingClientRect();
+   const from=previousPositions[i]??readingPose(slot),to=readingPose(target);
    const x=from.x-to.x,y=from.y-to.y;
-   if(Math.abs(x)+Math.abs(y)+Math.abs(from.width-to.width)<1)return;
+   if(Math.abs(x)+Math.abs(y)+Math.abs(from.width-to.width)+Math.abs(from.angle-to.angle)<1)return;
    moving.push(target.animate([
-    {transform:'translate('+x+'px,'+y+'px) scale('+from.width/to.width+')'},
-    {transform:'none'}
+    {translate:x+'px '+y+'px',rotate:from.angle+'deg',scale:String(from.width/to.width)},
+    {translate:'0px 0px',rotate:to.angle+'deg',scale:'1'}
    ],{duration:600,easing:'cubic-bezier(.22,.68,.2,1)'}));
   });
  }

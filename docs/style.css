@@ -334,8 +334,8 @@ body:has(.reading-cards){
   grid-area:cards;min-width:0;min-height:0;container-type:size;
   display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,26px);
 }
-.reading-focus{display:none;position:relative;z-index:1;transform-origin:top left}
-.reading-slot{width:100%;min-width:0;aspect-ratio:10/17;transform-origin:top left}
+.reading-focus{display:none;position:relative;z-index:1}
+.reading-slot{width:100%;min-width:0;aspect-ratio:10/17}
 .reading-slot:empty{border:1px dashed #99ac9980;border-radius:3px}
 .reading-cards .board{
   --map-card:min(30cqw,16svh,var(--row-limit,54cqh),180px);
@@ -633,9 +633,9 @@ body:has(.reading-cards){
   width:var(--unit);height:calc(1.7 * var(--unit));margin:0;padding:0;
 }
 .board.celtic > :nth-child(2){rotate:90deg}
-.edit-board.celtic .slot:first-child:not(.back):not(.reserved){align-items:start;padding-top:.12em}
-.edit-board.celtic .slot:nth-child(2) span{rotate:-90deg}
-.board.celtic > :first-child:focus-visible{z-index:2}
+.edit-board.celtic .slot:first-child:not(.back){align-items:start;font-size:min(1rem,calc(.3 * var(--unit)));line-height:1}
+.edit-board.celtic .slot:nth-child(2) span{rotate:-90deg;pointer-events:none}
+.board.celtic > :first-child:focus-visible,.board.celtic > .reading-slot:has(> .flip){z-index:2}
 .reading-cards .board.shaped{--unit:min(170px,calc(94cqw / var(--map-w)),calc(95cqh / var(--map-h)))}
 @media(max-width:639px){
   .edit-board.shaped{--unit:min(92px,calc(90vw / var(--map-w)),calc(34svh / var(--map-h)))}
