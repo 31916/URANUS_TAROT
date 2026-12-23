@@ -49,11 +49,11 @@ async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
  }));
  const canvas=document.createElement('canvas');
  const width=1179; // Coordinate system of the spread.
- canvas.width=wide?2400:Math.round(displayWidth*3);
+ const pageWidth=wide?2400:Math.round(displayWidth*3);
  const sideBySide=!wide&&displayWidth>=680;
  // Three-card readings use a column for each section of the full reading.
  const columns=wide&&cards.length===3?[0,752,1696,2400]:null;
- const margin=columns?32:64,panelLeft=wide?1000:sideBySide?Math.round(canvas.width*.34):0,panelWidth=canvas.width-panelLeft;
+ const margin=columns?32:64,panelLeft=wide?1000:sideBySide?Math.round(pageWidth*.34):0,panelWidth=pageWidth-panelLeft;
  const ctx=canvas.getContext('2d',{alpha:false});
  const segmenter=Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null;
  const shape=shapedLayouts[mode];
@@ -85,7 +85,12 @@ async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
  });
  const textHeight=blocks.reduce((n,b)=>n+b.height,0);
  const contentTop=172;
- const height=canvas.height=wide?1200:sideBySide?contentTop+Math.max(textHeight,cardAreaHeight*(panelLeft-80)/artWidth+64)+36:artHeight+textHeight+36;
+ const height=wide?1200:sideBySide?contentTop+Math.max(textHeight,cardAreaHeight*(panelLeft-80)/artWidth+64)+36:artHeight+textHeight+36;
+ // Keep the full layout on large displays while bounding the backing bitmap.
+ const rasterScale=Math.min(1,8192/pageWidth,8192/height,Math.sqrt(16000000/(pageWidth*height)));
+ canvas.width=Math.floor(pageWidth*rasterScale);
+ canvas.height=Math.ceil(height*rasterScale);
+ ctx.scale(canvas.width/pageWidth,canvas.height/height);
  const panelTop=wide?(height-textHeight)/2:sideBySide?contentTop:artHeight;
  const artPanelWidth=columns?columns[1]:panelLeft;
  const artPanelHeight=columns?Math.min(height-blocks[0].height-64,(artPanelWidth-2*margin)*cardAreaHeight/artWidth):height;
@@ -94,7 +99,7 @@ async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
  ctx.imageSmoothingQuality='high';
  const sky=ctx.createLinearGradient(0,0,0,wide?height:artHeight);
  sky.addColorStop(0,'#1b4248');sky.addColorStop(1,ground);
- ctx.fillStyle=sky;ctx.fillRect(0,0,canvas.width,height);
+ ctx.fillStyle=sky;ctx.fillRect(0,0,pageWidth,height);
  ctx.save();
  if(wide){
   const scale=Math.min((artPanelWidth-2*margin)/artWidth,(artPanelHeight-(columns?0:88))/cardAreaHeight);
@@ -105,13 +110,13 @@ async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
   ctx.fillStyle=muted;ctx.font='32px '+family;
   ctx.fillText(subtitle,margin,123);
   ctx.textAlign='right';ctx.font='26px '+family;ctx.fillStyle=heading.color;
-  ctx.fillText('天王星の占い室',canvas.width-margin,52);ctx.textAlign='left';
+  ctx.fillText('天王星の占い室',pageWidth-margin,52);ctx.textAlign='left';
   if(sideBySide){
    const scale=(panelLeft-80)/artWidth;
    ctx.translate(panelLeft/2,contentTop+32);ctx.scale(scale,scale);ctx.translate(-width/2,-cardTop);
   }else{
-   ctx.translate(canvas.width/2,0);
-   const scale=Math.min(1,(canvas.width-72)/artWidth);
+   ctx.translate(pageWidth/2,0);
+   const scale=Math.min(1,(pageWidth-72)/artWidth);
    ctx.translate(0,cardTop);ctx.scale(scale,scale);ctx.translate(-width/2,-cardTop);
   }
  }
