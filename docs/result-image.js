@@ -138,3 +138,41 @@ async function makeResultImage(cards,sections,wide=false,mode){
  }
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG encoding failed')),'image/png'));
 }
+
+async function waitForShareImage(url,signal,onWait){
+ let backoff=2000;
+ while(!signal.aborted){
+  let response;
+  try{
+   response=await fetch(url,{method:'HEAD',signal});
+  }catch(error){
+   if(signal.aborted)throw error;
+  }
+  if(response?.ok){
+   if(response.headers.get('Content-Type')?.startsWith('image/jpeg'))return;
+   throw new Error('Invalid preview image');
+  }
+  if(response && response.status!==408 && response.status!==429 && response.status<500){
+   throw new Error('Preview unavailable');
+  }
+  const retryAfter=response?.headers.get('Retry-After');
+  let delay=backoff;
+  if(retryAfter){
+   const ms=/^\d+$/.test(retryAfter)?Number(retryAfter)*1000:Date.parse(retryAfter)-Date.now();
+   if(Number.isFinite(ms))delay=Math.max(delay,ms);
+  }
+  delay+=Math.floor(Math.random()*750);
+  onWait(Math.ceil(delay/1000));
+  await new Promise((resolve,reject)=>{
+   signal.throwIfAborted();
+   const cancel=()=>{clearTimeout(timer);reject(signal.reason);};
+   const timer=setTimeout(()=>{
+    signal.removeEventListener('abort',cancel);
+    resolve();
+   },delay);
+   signal.addEventListener('abort',cancel,{once:true});
+  });
+  backoff=Math.min(60000,backoff*2);
+ }
+ signal.throwIfAborted();
+}
