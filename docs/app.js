@@ -215,7 +215,7 @@ function beginSpread(selected){
  stage.append(form);
 }
 function spread(){
- const s=screen(topic+'の占い方','知りたいことに合わせて選んで。');
+ const s=screen(topic+'の占い方');
  s.classList.add('spread-options');
  for(const id of themes[theme].modes){
   const {name,title,detail,points}=spreads[id];
@@ -441,7 +441,7 @@ async function cut(dial,cards){
  if(!await finishMotion(gathering))return false;
  dial.classList.add('cutting');
  title.textContent='山札を切る';
- hint.textContent='三つに分かれた山が、ひと山ずつ重なってゆく。';markPhrases(hint);
+ hint.replaceChildren();
  const gap=Math.min(dial.clientWidth,dial.clientHeight)*.25;
  const orbit=dial.querySelector('.orbit');
  // The squared stack is bottom-to-top. Cut its top eight as A.
