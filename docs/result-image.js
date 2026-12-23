@@ -38,7 +38,7 @@ async function makeResultImage(cards,sections,wide=false,mode){
   const ratio=parseFloat(fontSize)/baseSize;
   return {font:size=>fontWeight+' '+Math.round(size*ratio)+'px '+fontFamily,color};
  }
- const heading=type(article.querySelector('h2')),lead=type(article.querySelector('p'));
+ const heading=type(article.querySelector('h2'));
  const body=type(article.lastElementChild.querySelector('p'));
  const family=panel.fontFamily,panelColor=panel.backgroundColor,rule=panel.borderTopColor;
  const muted=getComputedStyle(room.querySelector('.hint')).color;
@@ -48,63 +48,63 @@ async function makeResultImage(cards,sections,wide=false,mode){
   const image=cardArtwork(card.id,true);await image.decode();return image;
  }));
  const canvas=document.createElement('canvas');
- // One portrait iPhone 15 frame for every spread and every source screen.
- const width=1179,height=canvas.height=wide?1200:2556;
+ const width=1179;
  canvas.width=wide?2400:width;
- const margin=64,panelLeft=wide?956:0,panelWidth=canvas.width-panelLeft,measure=panelWidth-2*margin;
+ // Three-card readings use a column for each section of the full reading.
+ const columns=wide&&cards.length===3?[0,752,1696,2400]:null;
+ const margin=columns?32:64,panelLeft=wide?1000:0,panelWidth=canvas.width-panelLeft;
  const ctx=canvas.getContext('2d',{alpha:false});
  const segmenter=Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null;
  const shape=shapedLayouts[mode];
  const seven=cards.length===7;
  const positions=seven?[[1,0],[2,3],[0,3],[1,4],[0,1],[2,1],[1,2]]:[[0,0],[1,0],[2,0],[0,1],[1,1]];
- const cardWidth=shape?Math.min(270,1000/shape.width,920/shape.height):seven?186:(cards.length===3?270:218);
+ const cardWidth=mode==='daily'?358:shape?Math.min(270,1000/shape.width,920/shape.height):seven?186:(cards.length===3?270:218);
  const cardHeight=mode==='celtic'?1.7*cardWidth:Math.round(cardWidth*1.73);
  const columnWidth=Math.min((width-2*margin)/3,cardWidth*1.45),stepY=(cardHeight+20)/(seven?2:1);
  const lastRow=shape?0:Math.max(...positions.slice(0,cards.length).map(([,row])=>row));
- const cardTop=190,artHeight=Math.ceil(cardTop+(shape?shape.height*cardWidth:lastRow*stepY+cardHeight)+40);
- const panelTop=wide?36:artHeight;
- const panelHeight=height-36-panelTop;
- function layout(size){
-  const padding=Math.round(size*.8),headingSpace=Math.round(size*2);
-  const paragraphGap=Math.round(size*.65);
-  const blocks=sections.map(([label,copy],i)=>{
-   const text=i===0?lead:body,lineHeight=Math.round(size*(i===0?1.86:1.65));
-   ctx.font=text.font(size);
-   const paragraphs=copy.map(paragraph=>
-    paragraph.split('\n').flatMap(line=>imageTextLines(ctx,line,measure,segmenter))
-   );
-   const lineCount=paragraphs.reduce((total,lines)=>total+lines.length,0);
-   const height=padding*2+headingSpace+lineCount*lineHeight+(paragraphs.length-1)*paragraphGap;
-   return {label,text,lineHeight,paragraphs,height};
-  });
-  return {blocks,padding,headingSpace,paragraphGap,height:blocks.reduce((total,b)=>total+b.height,0)};
- }
- // Measure the actual wrapped paragraphs before drawing any text.
- let size=1,limit=46,reading;
- while(size<limit){
-  const candidate=Math.ceil((size+limit)/2),measured=layout(candidate);
-  if(measured.height<=panelHeight){size=candidate;reading=measured;}
-  else limit=candidate-1;
- }
- reading??=layout(size);
- const extraPadding=(panelHeight-reading.height)/(2*reading.blocks.length);
+ const artWidth=shape?shape.width*cardWidth:2*columnWidth+cardWidth;
+ const cardAreaHeight=shape?shape.height*cardWidth:lastRow*stepY+cardHeight;
+ const cardTop=wide?0:190;
+ const artHeight=Math.ceil(cardTop+cardAreaHeight+(wide?0:40));
+
+ // The type is fixed for each format; measure the copy before sizing the page.
+ const size=wide?46:54,padding=wide?32:42,paragraphGap=columns?20:28;
+ const headingHeight=Math.ceil(size*1.9),lineHeight=Math.ceil(size*(columns?1.4:1.65));
+ const visibleSections=wide&&cards.length>3?sections.slice(0,1):sections;
+ const blocks=visibleSections.map(([label,copy],i)=>{
+  const left=columns?columns[i]:panelLeft;
+  const measure=(columns?columns[i+1]-left:panelWidth)-2*margin;
+  ctx.font=heading.font(size);
+  const titles=imageTextLines(ctx,label,measure,segmenter);
+  ctx.font=body.font(size);
+  const paragraphs=copy.map(p=>p.split('\n').flatMap(line=>imageTextLines(ctx,line,measure,segmenter)));
+  const lines=paragraphs.reduce((n,p)=>n+p.length,0);
+  const height=padding*2+titles.length*headingHeight+lines*lineHeight+(paragraphs.length-1)*paragraphGap;
+  return {titles,paragraphs,height,left,measure};
+ });
+ const textHeight=blocks.reduce((n,b)=>n+b.height,0);
+ const height=canvas.height=wide?1200:artHeight+textHeight+36;
+ const panelTop=wide?(height-textHeight)/2:artHeight;
+ const artPanelWidth=columns?columns[1]:panelLeft;
+ const artPanelHeight=columns?Math.min(height-blocks[0].height-64,(artPanelWidth-2*margin)*cardAreaHeight/artWidth):height;
+ const artPanelTop=columns?(height-artPanelHeight-blocks[0].height)/2:0;
  ctx.textBaseline='top';
  ctx.imageSmoothingQuality='high';
- ctx.fillStyle=ground;ctx.fillRect(0,0,canvas.width,height);
+ const sky=ctx.createLinearGradient(0,0,0,wide?height:artHeight);
+ sky.addColorStop(0,'#1b4248');sky.addColorStop(1,ground);
+ ctx.fillStyle=sky;ctx.fillRect(0,0,canvas.width,height);
  ctx.save();
  if(wide){
-  const scale=Math.min(panelLeft/width,height/artHeight);
-  ctx.translate((panelLeft-width*scale)/2,(height-artHeight*scale)/2);ctx.scale(scale,scale);
+  const scale=Math.min((artPanelWidth-2*margin)/artWidth,(artPanelHeight-(columns?0:88))/cardAreaHeight);
+  ctx.translate(artPanelWidth/2,artPanelTop+artPanelHeight/2);ctx.scale(scale,scale);ctx.translate(-width/2,-artHeight/2);
+ }else{
+  ctx.fillStyle=body.color;ctx.font='500 60px '+family;
+  ctx.fillText('総合鑑定',margin,35);
+  ctx.fillStyle=muted;ctx.font='32px '+family;
+  ctx.fillText(subtitle,margin,123);
+  ctx.textAlign='right';ctx.font='26px '+family;ctx.fillStyle=heading.color;
+  ctx.fillText('天王星の占い室',width-margin,52);ctx.textAlign='left';
  }
- const sky=ctx.createLinearGradient(0,0,0,artHeight);
- sky.addColorStop(0,'#1b4248');sky.addColorStop(1,ground);
- ctx.fillStyle=sky;ctx.fillRect(0,0,width,artHeight);
- ctx.fillStyle=body.color;ctx.font='500 60px '+family;
- ctx.fillText('総合鑑定',margin,35);
- ctx.fillStyle=muted;ctx.font='32px '+family;
- ctx.fillText(subtitle,margin,123);
- ctx.textAlign='right';ctx.font='26px '+family;ctx.fillStyle=heading.color;
- ctx.fillText('天王星の占い室',width-margin,52);ctx.textAlign='left';
 
  cards.forEach((card,i)=>{
   const [col,row]=shape?shape.points[i]:positions[i];
@@ -123,21 +123,27 @@ async function makeResultImage(cards,sections,wide=false,mode){
   ctx.drawImage(image,-w/2,-h/2,w,h);ctx.restore();
  });
 
- ctx.restore();ctx.translate(panelLeft,0);
- ctx.fillStyle=panelColor;ctx.strokeStyle=rule;ctx.lineWidth=2;
- ctx.beginPath();ctx.roundRect(26,panelTop,panelWidth-52,panelHeight,10);ctx.fill();ctx.stroke();
+ ctx.restore();
+ if(!wide){
+  ctx.fillStyle=panelColor;ctx.strokeStyle=rule;ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(26,panelTop,panelWidth-52,textHeight,10);ctx.fill();ctx.stroke();
+ }
  let top=panelTop;
- for(const block of reading.blocks){
-  if(top>panelTop){ctx.fillStyle=rule;ctx.fillRect(margin,top,measure,2);}
-  const headingY=top+reading.padding+extraPadding;
-  ctx.font=heading.font(size);ctx.fillStyle=heading.color;ctx.fillText(block.label,margin,headingY);
-  ctx.font=block.text.font(size);ctx.fillStyle=block.text.color;
-  let lineY=headingY+reading.headingSpace;
+ for(const [i,block] of blocks.entries()){
+  const x=block.left+margin;
+  if(columns){
+   top=i===0?artPanelTop+artPanelHeight:(height-Math.max(...blocks.slice(1).map(b=>b.height)))/2;
+   if(i){ctx.fillStyle=rule;ctx.fillRect(block.left,48,2,height-96);}
+  }else if(top>panelTop){ctx.fillStyle=rule;ctx.fillRect(x,top,block.measure,2);}
+  let lineY=top+padding;
+  ctx.font=heading.font(size);ctx.fillStyle=heading.color;
+  for(const title of block.titles){ctx.fillText(title,x,lineY);lineY+=headingHeight;}
+  ctx.font=body.font(size);ctx.fillStyle=body.color;
   for(const paragraph of block.paragraphs){
-   for(const line of paragraph){ctx.fillText(line,margin,lineY);lineY+=block.lineHeight;}
-   lineY+=reading.paragraphGap;
+   for(const line of paragraph){ctx.fillText(line,x,lineY);lineY+=lineHeight;}
+   lineY+=paragraphGap;
   }
-  top+=block.height+2*extraPadding;
+  top+=block.height;
  }
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG encoding failed')),'image/png'));
 }

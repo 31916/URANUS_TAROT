@@ -949,8 +949,15 @@ function summary(){
   }
   a.append(section);
  }
- markPhrases(a);s.append(a);
  const key=makeResultKey(theme,picks,choiceLabels);
+ if(mode==='daily'){
+  const art=document.createElement('a');art.className='daily-result-card';
+  art.href='?r='+encodeURIComponent(key)+'#result-image';
+  art.target='_blank';art.rel='noopener';
+  art.setAttribute('aria-label',cards[0].name+'・'+cards[0].sign+'の鑑定画像を拡大');
+  art.append(printedCard(cards[0]));s.append(art);
+ }
+ markPhrases(a);s.append(a);
  setResultAddress(key);
  addShareControls(s,cards,sections,key);
 }
@@ -1047,10 +1054,8 @@ function addShareControls(stage,cards,sections,key){
  resultUrl.searchParams.set('r',key);
  resultUrl.searchParams.set('share','1');
  const imageUrl=new URL('preview/'+key+'.jpg',resultUrl);
- if(mode==='celtic'){
-  resultUrl.searchParams.set('layout','2');
-  imageUrl.searchParams.set('layout','2');
- }
+ resultUrl.searchParams.set('layout','3');
+ imageUrl.searchParams.set('layout','3');
  const xShare=button('Xで共有',async()=>{
   xShare.disabled=true;
   xStatus.textContent='Xのプレビュー画像を準備しています。';
