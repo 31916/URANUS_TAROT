@@ -12,6 +12,7 @@ footer{
   font-size:.85rem;
 }
 footer a{color:#ebd6b2}
+footer .privacy-policy-link{grid-column:1/-1;justify-self:center;font-size:.75rem;letter-spacing:.05em}
 summary{cursor:pointer}
 .about-trigger{
   position:relative;
