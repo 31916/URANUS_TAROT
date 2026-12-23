@@ -30,7 +30,7 @@ test('up to three cards share the full reading, including after a timeline draw 
  for(const [mode,n] of [['daily',1],['timeline',3],['timeline',4],['timeline',5],['relation',3],['fork',5],['hexagram',7],['celtic',10]]){
   const preview=await render(mode,n,sections,true);
   assert.deepEqual(preview.lines.map(line=>line.text),n<=3?sections.flat(2):sections[0].flat());
-  assert.equal(preview.height,1200);
+  assert.equal(preview.height,600);
  }
 });
 

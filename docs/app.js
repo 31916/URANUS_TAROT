@@ -1054,23 +1054,23 @@ function addShareControls(stage,cards,sections,key){
  resultUrl.searchParams.set('r',key);
  resultUrl.searchParams.set('share','1');
  const imageUrl=new URL('preview/'+key+'.jpg',resultUrl);
- resultUrl.searchParams.set('layout','3');
- imageUrl.searchParams.set('layout','3');
  const xShare=button('Xで共有',async()=>{
   xShare.disabled=true;
   xStatus.textContent='Xのプレビュー画像を準備しています。';
   try{
-   await waitForShareImage(imageUrl,scene,seconds=>{
+   const jpeg=await makeResultImage(cards,sections,true,mode);
+   const image=await saveShareImage(imageUrl,jpeg,scene,seconds=>{
     xStatus.textContent='画像の準備を待っています。約'+seconds+'秒後に自動で再確認します。';
    });
    scene.throwIfAborted();
+   resultUrl.searchParams.set('img',image);
    const intent=new URL('https://x.com/intent/tweet');
    const spreadName=mode==='hexagram'?'7枚スプレッド（ヘキサグラム）':spreads[mode].name;
    intent.searchParams.set('text',`「天王星の占い室」で、${topic}を${spreadName}で占いました。\n${resultUrl.href}`);
    xStatus.textContent='';
    location.assign(intent.href);
   }catch{
-   if(!scene.aborted)xStatus.textContent='この鑑定の共有画像を取得できませんでした。';
+   if(!scene.aborted)xStatus.textContent='この鑑定の共有画像を保存できませんでした。';
   }finally{
    xShare.disabled=false;
   }

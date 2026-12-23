@@ -145,20 +145,31 @@ async function makeResultImage(cards,sections,wide=false,mode){
   }
   top+=block.height;
  }
- return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG encoding failed')),'image/png'));
+ let output=canvas;
+ if(wide){
+  output=document.createElement('canvas');
+  output.width=1200;output.height=600;
+  const reduced=output.getContext('2d',{alpha:false});
+  reduced.imageSmoothingQuality='high';
+  reduced.drawImage(canvas,0,0,output.width,output.height);
+ }
+ return new Promise((resolve,reject)=>output.toBlob(blob=>blob?resolve(blob):reject(new Error('Image encoding failed')),wide?'image/jpeg':'image/png',0.9));
 }
 
-async function waitForShareImage(url,signal,onWait){
+async function saveShareImage(url,jpeg,signal,onWait){
  let backoff=2000;
  while(!signal.aborted){
   let response;
   try{
-   response=await fetch(url,{method:'HEAD',signal});
+   response=await fetch(url,{method:'POST',body:jpeg,credentials:'omit',signal});
   }catch(error){
    if(signal.aborted)throw error;
   }
   if(response?.ok){
-   if(response.headers.get('Content-Type')?.startsWith('image/jpeg'))return;
+   if(response.headers.get('Content-Type')?.startsWith('application/json')){
+    const {image}=await response.json();
+    if(typeof image==='string'&&/^[0-9a-f]{64}$/.test(image))return image;
+   }
    throw new Error('Invalid preview image');
   }
   if(response && response.status!==408 && response.status!==429 && response.status<500){
