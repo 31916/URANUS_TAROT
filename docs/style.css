@@ -80,15 +80,20 @@ h1{font-weight:500;font-size:clamp(1.45rem,min(4vw,5.5svh),3rem);line-height:1.3
 .hint:empty{display:none}
 .hint{color:#c4d5cd;line-height:1.5;margin:clamp(4px,1svh,12px) auto clamp(8px,2svh,24px)}
 .stage{position:relative}
-.choices{--choice-gap:clamp(8px,2.5vw,40px);display:flex;justify-content:center;gap:var(--choice-gap);padding:clamp(6px,2svh,22px) 0;align-items:center}
+#themes{display:grid;width:min(100%,64rem);margin-inline:auto;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.4vw,18px);align-items:center;justify-content:center;padding:clamp(6px,2svh,22px) 0}
 /* Keep the lazy theme illustrations off the network when opening a shared draw. */
 .opening-result #themes{display:none}
 button{background:linear-gradient(135deg,#23444a,#122e36);border:1px solid #8da89b;border-radius:4px;color:#f7e9d3;padding:.85em 1.2em;margin:5px;cursor:pointer;font:inherit}
 button:hover:not(:disabled),button:focus-visible{outline:2px solid #f2d49c;outline-offset:3px}
-.choices button{width:min(calc((100% - var(--choice-gap)) / 2),clamp(76px,42svh - 46px,370px));margin:0;font-size:1.2rem;letter-spacing:.15em;position:relative;box-shadow:0 16px 24px #02141ba8,inset 0 0 0 3px #102c34;border:1px solid #b8aa82;padding:clamp(4px,.8vw,10px) clamp(4px,.8vw,10px) clamp(8px,1.3svh,14px);transition:transform .35s,box-shadow .35s}
-.choices button:first-child{rotate:-2deg}.choices button:last-child{rotate:2deg}
-.choices button:hover,.choices button:focus-visible{transform:translateY(-8px);box-shadow:0 23px 30px #041922}
-.choices img{display:block;width:100%;height:auto;margin-bottom:12px;border:1px solid #a79972;filter:saturate(.88)}
+#themes button{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;font-size:clamp(.85rem,1.5vw,1.1rem);line-height:1.4;letter-spacing:.04em;margin:0;position:relative;box-shadow:0 16px 24px #02141ba8,inset 0 0 0 3px #102c34;border:1px solid #b8aa82;padding:clamp(4px,.8vw,10px) clamp(4px,.8vw,10px) clamp(8px,1.3svh,14px);transition:transform .35s,box-shadow .35s}
+#themes button:hover,#themes button:focus-visible{transform:translateY(-8px);box-shadow:0 23px 30px #041922}
+#themes img{display:block;flex:none;width:100%;height:auto;aspect-ratio:10/17;object-fit:contain;margin-bottom:12px;border:1px solid #a79972;filter:saturate(.88)}
+#themes .theme-name{margin-block:auto}
+@media(max-width:639px){
+  #themes{grid-template-columns:repeat(6,minmax(0,1fr));max-width:27rem}
+  #themes button{grid-column:span 2}
+  #themes button:nth-child(4){grid-column:2/span 2}
+}
 .tarot-guide{grid-column:1/-1;width:min(100%,40rem);margin:.35rem auto 0;line-height:1.65}
 .tarot-guide summary,.tarot-guide a{color:#ebd6b2}
 .tarot-guide h2,.tarot-guide p{text-align:start;line-break:strict}
@@ -157,7 +162,7 @@ button:hover:not(:disabled),button:focus-visible{outline:2px solid #f2d49c;outli
   background-size:72px 72px,100% 100%,100% 100%;
   background-position:center;background-repeat:repeat,no-repeat,no-repeat;
 }
-.grid button,.slot.back,.printed-card,.choices img{box-shadow:var(--paper-edge),1px 3px 5px #06171966}
+.grid button,.slot.back,.printed-card,#themes img{box-shadow:var(--paper-edge),1px 3px 5px #06171966}
 .flying{position:fixed;z-index:10;pointer-events:none;border-radius:4px;box-shadow:var(--paper-edge),2px 7px 10px #06171970}
 .printed-card{display:block;position:relative;width:100%;aspect-ratio:10/17;border-radius:3px;background:#e8dcc3}
 .printed-card > img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
@@ -485,8 +490,8 @@ body:has(.reading-cards){
 }
 
 @media(max-height:500px){
-  .choices{padding-block:4px}
-  .choices img{margin-bottom:4px}
+  #themes{padding-block:4px}
+  #themes img{margin-bottom:4px}
   .spread-options{gap:8px}
   .spread-options button{padding:10px 14px}
   .spread-options svg{height:54px;margin-bottom:4px}
@@ -510,14 +515,14 @@ body:has(.reading-cards){
     gap:6px 14px;
   }
   main:not(:has(article)) > .hint{margin:0;text-align:start}
-  main:not(:has(article)) > :is(.choices,.stage){grid-column:1/-1}
+  main:not(:has(article)) > :is(#themes,.stage){grid-column:1/-1}
   main:has(.edit-board),main:has(.spread-options){justify-content:stretch}
   main:has(.edit-board){grid-template-columns:max-content 1fr}
   main:has(.edit-board) > h1{font-size:clamp(1rem,3vw,1.45rem);letter-spacing:.05em}
   main:has(.edit-board) .hint{font-size:.85rem;column-gap:.6em}
   main:has(.edit-board) .gesture-guide{font-size:.75rem}
   .edit-board ~ .grid{--columns:11;--card-width:clamp(23px,8svh,42px)}
-  .choices button{padding:5px;font-size:1rem}
+  #themes button{padding:5px}
   .stage:has(> .edit-board){grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);column-gap:8px}
   .spread-options button{grid-template-columns:48px 1fr;column-gap:8px;padding:8px}
   .spread-options svg{grid-row:1/3;height:48px;align-self:center}
@@ -597,7 +602,7 @@ body:has(.reading-cards){
   pointer-events:none;
 }
 
-.stage,.choices,h1,.hint{animation:arrive .32s ease-out}
+.stage,#themes,h1,.hint{animation:arrive .32s ease-out}
 .reading-cards~article{animation:arrive .45s .55s both}
 @keyframes arrive{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){
@@ -607,16 +612,6 @@ body:has(.reading-cards){
 
 #x-preview{display:block;position:fixed;inset:0;width:1200px;height:600px;max-width:none;margin:0}
 
-#themes{display:grid;width:min(100%,64rem);margin-inline:auto;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.4vw,18px)}
-.opening-result #themes{display:none}
-#themes button{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;rotate:none;font-size:clamp(.85rem,1.5vw,1.1rem);line-height:1.4;letter-spacing:.04em}
-#themes .theme-name{margin-block:auto}
-#themes img{display:block;flex:none;width:100%;height:auto;aspect-ratio:10/17;object-fit:contain}
-@media(max-width:639px){
-  #themes{grid-template-columns:repeat(6,minmax(0,1fr));max-width:27rem}
-  #themes button{grid-column:span 2}
-  #themes button:nth-child(4){grid-column:2/span 2}
-}
 .choice-names{display:grid;gap:1rem;max-width:30rem;margin:auto;text-align:start}
 .choice-names label{display:grid;gap:.35rem;color:#ebd6b2}
 .choice-names input{min-width:0;padding:.7em;border:1px solid #839f91;border-radius:4px;background:#102b33;color:#f1eee0;font:inherit}

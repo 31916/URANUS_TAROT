@@ -1,19 +1,28 @@
 'use strict';
-function imageTextLines(ctx,text,width,segmenter){
+const wordSegmenter=Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null;
+
+function imageTextLines(ctx,text,width){
+ if(!text)return [];
+ if(ctx.measureText(text).width<=width)return [text];
  const letters=Array.from(text),lines=[];
  const opening='「『（【〈《',closing='、。，．？！：；」』）】〉》ぁぃぅぇぉっゃゅょァィゥェォッャュョー';
  const boundaries=new Set();
- if(segmenter){
+ if(wordSegmenter){
   let offset=0;
   for(const part of text.split(/(（[正逆]位置）)/u)){
-   const words=/^（[正逆]位置）$/u.test(part)?[{segment:part}]:segmenter.segment(part);
+   const words=/^（[正逆]位置）$/u.test(part)?[{segment:part}]:wordSegmenter.segment(part);
    for(const {segment} of words){offset+=Array.from(segment).length;boundaries.add(offset);}
   }
  }
  const canBreak=i=>!opening.includes(letters[i-1])&&!closing.includes(letters[i]);
  for(let start=0;start<letters.length;){
-  let end=start+1;
-  while(end<letters.length&&ctx.measureText(letters.slice(start,end+1).join('')).width<=width)end++;
+  // Find the longest fitting prefix without measuring it once per character.
+  let end=start+1,upper=letters.length;
+  while(end<upper){
+   const mid=Math.ceil((end+upper)/2);
+   if(ctx.measureText(letters.slice(start,mid).join('')).width<=width)end=mid;
+   else upper=mid-1;
+  }
   // Give a short final line enough context to read as a phrase.
   if(end<letters.length&&letters.length-end<4)end=Math.max(start+1,letters.length-6);
   if(end<letters.length){
@@ -55,7 +64,6 @@ async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
  const columns=wide&&cards.length===3?[0,752,1696,2400]:null;
  const margin=columns?32:64,panelLeft=wide?1000:sideBySide?Math.round(pageWidth*.34):0,panelWidth=pageWidth-panelLeft;
  const ctx=canvas.getContext('2d',{alpha:false});
- const segmenter=Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null;
  const shape=shapedLayouts[mode];
  const seven=cards.length===7;
  const positions=seven?[[1,0],[2,3],[0,3],[1,4],[0,1],[2,1],[1,2]]:[[0,0],[1,0],[2,0],[0,1],[1,1]];
@@ -76,9 +84,9 @@ async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
   const left=columns?columns[i]:panelLeft;
   const measure=(columns?columns[i+1]-left:panelWidth)-2*margin;
   ctx.font=heading.font(size);
-  const titles=imageTextLines(ctx,label,measure,segmenter);
+  const titles=imageTextLines(ctx,label,measure);
   ctx.font=body.font(size);
-  const paragraphs=copy.map(p=>p.split('\n').flatMap(line=>imageTextLines(ctx,line,measure,segmenter)));
+  const paragraphs=copy.map(p=>p.split('\n').flatMap(line=>imageTextLines(ctx,line,measure)));
   const lines=paragraphs.reduce((n,p)=>n+p.length,0);
   const height=padding*2+titles.length*headingHeight+lines*lineHeight+(paragraphs.length-1)*paragraphGap;
   return {titles,paragraphs,height,left,measure};

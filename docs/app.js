@@ -192,9 +192,9 @@ function start(){
  navigation.hidden=true;
  topic=null;theme=null;mode=null;choiceLabels=['','']; deck=[]; picks=[]; count=3; current=0;
  leavePage();
- if(room.firstElementChild!==homeContent[0])room.replaceChildren(...homeContent);
+ if(returning)room.replaceChildren(...homeContent);
  room.querySelector('.tarot-guide').open=false;
- for(const choice of room.querySelectorAll('.choices button')){
+ for(const choice of room.querySelectorAll('#themes button')){
   choice.disabled=false;
   choice.onclick=()=>{
    rememberStep();theme=choice.dataset.theme;topic=themes[theme].name;
@@ -1023,12 +1023,6 @@ function addShareControls(stage,cards,sections,key){
  original.append(preview);
 
  let png;
- function copyResultImage(){
-  if(!navigator.clipboard?.write||!window.ClipboardItem){
-   throw new Error('このブラウザーでは画像をコピーできません。');
-  }
-  return navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
- }
  const share=button('画像をコピー',async()=>{
   if(!navigator.clipboard?.write||!window.ClipboardItem){
    showStatus(false,'クリップボード非対応');
@@ -1037,7 +1031,7 @@ function addShareControls(stage,cards,sections,key){
   status.replaceChildren();
   share.disabled=true;
   try{
-   await copyResultImage();
+   await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
    showStatus(true,'コピー完了');
   }catch{
    showStatus(false,'コピー失敗');
