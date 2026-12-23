@@ -184,6 +184,7 @@ function setupIntroduction(){
  };
 }
 function start(){
+ const returning=room.firstElementChild!==homeContent[0];
  setResultAddress(null);
  document.documentElement.classList.remove('opening-result');
  cardArt.clear();
@@ -201,7 +202,7 @@ function start(){
   };
  }
  if(!location.hash)room.querySelector('h1').focus();
- spotlightHome();
+ if(returning)spotlightHome();
 }
 function beginSpread(selected){
  mode=selected;count=spreads[mode].size;
