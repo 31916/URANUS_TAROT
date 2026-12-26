@@ -22,3 +22,26 @@ test('English readings cover every theme, position and orientation, including op
   }
  }
 });
+
+test('long readings interpret each face in its actual theme and position',()=>{
+ const picks=[16,18,6,9,10,8,14,4,3,21].map((id,i)=>({id,reversed:i%2===1}));
+ const prose=(picks,mode,theme)=>{
+  const cards=picks.map(api.readCard);
+  let text=api.englishSummary(cards,mode,theme,[]).flat(2).join('\n');
+  for(const card of cards)text=text.replaceAll(api.cardLabel(card),'[card]');
+  return text;
+ };
+ for(const [mode,theme,n] of [['celtic','work',10],['hexagram','love',7]]){
+  const draw=picks.slice(0,n);
+  const original=prose(draw,mode,theme);
+  for(let i=0;i<n;i++){
+   assert.notEqual(prose(draw.map((card,j)=>i===j?{...card,reversed:!card.reversed}:card),mode,theme),original);
+   const j=(i+1)%n,swapped=draw.slice();
+   [swapped[i],swapped[j]]=[swapped[j],swapped[i]];
+   assert.notEqual(prose(swapped,mode,theme),original);
+   const revealed=draw.slice(0,i+1).map(api.readCard);
+   assert.equal(api.englishPosition(revealed,i,mode,theme,[]),api.englishPosition(draw.map(api.readCard),i,mode,theme,[]));
+  }
+ }
+ assert.equal(new Set(['work','love','social','path'].map(theme=>prose(picks,'celtic',theme))).size,4);
+});

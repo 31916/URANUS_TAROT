@@ -85,72 +85,416 @@ const englishDeck=[
   ['Loose ends · Closure','The wreath suggests a circle nearly closed. One unfinished detail may be keeping a larger effort on your mind.','Choose a clear stopping point and finish the step that leads to it.','What would allow you to call this complete?']]
 ];
 
+// Each theme has its own concrete situation and response for both faces of each card.
+const themeReadings={
+ love:[
+  [ // The Fool
+   ["the thrill of getting to know someone", "suggest something neither of you has tried"],
+   ["a promise made in the excitement of the moment", "check what each of you understood when you last made plans"]],
+  [ // The Magician
+   ["the effect of making the first move", "say plainly what you would like to happen next"],
+   ["charming words that have yet to become action", "ask for one small gesture you could actually count on"]],
+  [ // The High Priestess
+   ["something you notice in the pauses between conversations", "give a quiet impression time to become a clear question"],
+   ["a silence you may be reading too much into", "ask about the silence without supplying the answer"]],
+  [ // The Empress
+   ["the care you show in everyday gestures", "make time for something the two of you enjoy doing slowly"],
+   ["the strain of being the one who always gives", "ask the other person to take on something you usually do for both of you"]],
+  [ // The Emperor
+   ["an agreement that makes it easier to rely on each other", "agree on what each of you can reasonably expect"],
+   ["a rule one person seems to set for both of you", "ask which decisions each of you wants a say in"]],
+  [ // The Hierophant
+   ["the example set by couples you grew up around", "talk about which traditions you would like to keep"],
+   ["an inherited idea of how a relationship should look", "decide together which expectations actually fit"]],
+  [ // The Lovers
+   ["a choice that asks you to be honest about your values", "tell each other what matters most about this decision"],
+   ["different meanings attached to the same promise", "ask what saying yes would mean to each of you"]],
+  [ // The Chariot
+   ["the momentum of making plans together", "agree on a next step you both want"],
+   ["a difference in how quickly you want things to move", "ask whether the pace feels right to both of you"]],
+  [ // Strength
+   ["the patience it takes to have a difficult conversation", "listen to the answer before preparing your reply"],
+   ["the effort of appearing fine when something hurts", "say what is costing you energy"]],
+  [ // The Hermit
+   ["the need for a little space to understand your feelings", "take some time alone and agree when to talk again"],
+   ["a silence that has begun to feel like distance", "open the conversation with one thing you are willing to share"]],
+  [ // Wheel of Fortune
+   ["a change in timing that makes meeting easier", "notice whether an old invitation is possible now"],
+   ["an argument that keeps coming back in a familiar form", "change how you open the next difficult conversation"]],
+  [ // Justice
+   ["a question about whether the give and take feels fair", "compare what each of you has been carrying"],
+   ["an imbalance that one of you may barely notice", "describe one instance of unfairness in concrete terms"]],
+  [ // The Hanged Man
+   ["a pause that lets you see their side of an issue", "ask how the situation looks from where they stand"],
+   ["an arrangement that leaves one of you waiting indefinitely", "agree on when to revisit the unanswered question"]],
+  [ // Death
+   ["the end of an old way of relating", "talk about what no longer works and what you still want to keep"],
+   ["the wish to recover an earlier version of the relationship", "name one change you cannot undo and one choice you still have"]],
+  [ // Temperance
+   ["the adjustments that make two different rhythms compatible", "try a small change to how you spend time together"],
+   ["a mismatch between how much time each of you has to give", "talk about a rhythm that both of you can sustain"]],
+  [ // The Devil
+   ["a familiar habit that keeps drawing you back together", "notice what happens just before the pattern repeats"],
+   ["a pattern you are beginning to recognise and change", "choose one moment to respond differently"]],
+  [ // The Tower
+   ["a surprise that exposes an old tension", "check what you can still rely on before deciding what to change"],
+   ["a difficult subject you have both been skirting", "bring up one specific concern while it is still manageable"]],
+  [ // The Star
+   ["a small gesture that makes trust feel possible again", "make time for an ordinary moment of kindness"],
+   ["disappointment that makes a kind gesture hard to trust", "look for a small, consistent gesture rather than a grand promise"]],
+  [ // The Moon
+   ["a message whose meaning is still unclear", "ask what they meant before acting on your first impression"],
+   ["a worry that is finally specific enough to discuss", "ask directly about the detail that has been bothering you"]],
+  [ // The Sun
+   ["the simple pleasure of enjoying each other’s company", "say which ordinary moment you would like to repeat"],
+   ["the pressure to look happier together than you feel", "allow an honest answer when you ask how things are"]],
+  [ // Judgement
+   ["a conversation you now have the words to reopen", "offer the reply you could not give at the time"],
+   ["an old mistake that still colours how you see yourself", "ask what has changed since that difficult moment"]],
+  [ // The World
+   ["a milestone you can recognise together", "talk about what it took to reach this point"],
+   ["a conversation that still needs a proper ending", "ask whether either of you has something left to say"]]
+ ],
+ work:[
+  [ // The Fool
+   ["a new assignment with room to experiment", "try one small part before committing to the whole project"],
+   ["a deadline accepted before the work was clear", "check what is involved before promising a date"]],
+  [ // The Magician
+   ["a skill you already have but seldom use", "put a neglected skill to work on one concrete task"],
+   ["a polished plan that has yet to deliver", "choose a result you can demonstrate"]],
+  [ // The High Priestess
+   ["an observation you have not yet had time to investigate", "write down what you noticed before inviting other opinions"],
+   ["mixed advice that makes your own observations hard to hear", "check one claim against the work in front of you"]],
+  [ // The Empress
+   ["work that improves with regular attention", "protect a little time for the project that is growing"],
+   ["the cost of keeping everyone else’s work on track", "hand one responsibility back to its owner"]],
+  [ // The Emperor
+   ["clear responsibilities and a workable routine", "give one task an owner and a deadline"],
+   ["a procedure that has outlived its purpose", "ask what the rule protects before proposing a change"]],
+  [ // The Hierophant
+   ["a method learned from someone more experienced", "ask a teacher or colleague to show you how they do it"],
+   ["advice that does not quite match your experience", "test the advice on a real example"]],
+  [ // The Lovers
+   ["a decision about what your work is for", "compare your options against the value you least want to compromise"],
+   ["two priorities competing for the same hours", "decide which promise takes precedence this week"]],
+  [ // The Chariot
+   ["several tasks finally pulling in one direction", "choose a single objective for the next stretch of work"],
+   ["too many urgent demands pulling you off course", "renegotiate one deadline before taking on another task"]],
+  [ // Strength
+   ["a demanding task that rewards steady practice", "work through one difficult part at a manageable pace"],
+   ["the strain of pushing through tiredness", "ask for help with the most tiring part of the work"]],
+  [ // The Hermit
+   ["a question that deserves uninterrupted attention", "set aside a quiet interval to work it through"],
+   ["a problem you have been trying to solve alone", "show one unfinished piece to someone you trust"]],
+  [ // Wheel of Fortune
+   ["a change in circumstances that opens a door", "revisit an opportunity that came too early last time"],
+   ["a recurring delay with a recognisable cause", "alter one step in the routine that keeps holding you up"]],
+  [ // Justice
+   ["the terms on which your work will be assessed", "ask for the criteria before judging your progress"],
+   ["uneven expectations about who does what", "compare the agreed responsibilities with the actual workload"]],
+  [ // The Hanged Man
+   ["a pause in progress that offers a different angle", "describe the problem from the point of view of the person using your work"],
+   ["a project on hold with no clear next decision", "set a review date and say what information you need by then"]],
+  [ // Death
+   ["a task or method that has run its course", "finish one old commitment before starting another"],
+   ["a familiar routine that is difficult to give up", "keep the useful skill even if you retire the old method"]],
+  [ // Temperance
+   ["a workable balance between effort and recovery", "adjust one part of the schedule and see how the rest responds"],
+   ["a pace of work that is hard to maintain", "reduce the heaviest demand before adding a new one"]],
+  [ // The Devil
+   ["a short-term reward that keeps an unhelpful habit going", "change one cue that pulls you away from your chosen task"],
+   ["a habit that no longer has to dictate your working day", "remove a small obstacle to the way you want to work"]],
+  [ // The Tower
+   ["a disruption that reveals a weakness in the plan", "stabilise the most important part of the work first"],
+   ["a fault you have been meaning to fix", "repair a small fault before building more work on top of it"]],
+  [ // The Star
+   ["the renewed energy that follows a little rest", "return to the part of the work that first interested you"],
+   ["the feeling that progress is too slow to count", "compare one piece of work with an earlier attempt"]],
+  [ // The Moon
+   ["unclear instructions that leave room for guesswork", "ask for an example of what is expected"],
+   ["a confusing requirement beginning to make sense", "confirm your new understanding with a worked example"]],
+  [ // The Sun
+   ["a result you can take genuine pride in", "share what worked and acknowledge who helped"],
+   ["a success that feels less satisfying than you expected", "name the part of the work you actually enjoyed"]],
+  [ // Judgement
+   ["an opportunity to revisit unfinished work with better judgement", "try the difficult part again using what you have learned"],
+   ["an old assessment that has come to feel like a permanent verdict", "compare an old assessment of your work with what you can do today"]],
+  [ // The World
+   ["a piece of work ready to be brought to a close", "mark what you have finished and record what you learned"],
+   ["an almost finished task with one loose end", "agree on the last step that would make the work complete"]]
+ ],
+ social:[
+  [ // The Fool
+   ["the ease of a first invitation", "invite someone along without making it a big occasion"],
+   ["an invitation whose details were left vague", "agree on a time and place before counting on it"]],
+  [ // The Magician
+   ["the difference a personal invitation can make", "ask someone directly for the help you need"],
+   ["an offer that sounds better than it works in practice", "check what the person offering help can actually do"]],
+  [ // The High Priestess
+   ["an unspoken shift in the room", "leave enough quiet for someone else to speak"],
+   ["an impression formed at second hand", "speak to the person involved before drawing a conclusion"]],
+  [ // The Empress
+   ["the small acts that make someone feel welcome", "offer a specific kindness you can sustain"],
+   ["the expectation that you will always be available", "say when you can help and when you need to rest"]],
+  [ // The Emperor
+   ["a boundary that makes time together easier", "say where your limit is while it is still easy to discuss"],
+   ["a habit of deciding things on someone else’s behalf", "give the other person a real choice"]],
+  [ // The Hierophant
+   ["a custom that helps people feel they belong", "ask what a shared tradition means to the people who keep it"],
+   ["pressure to fit in with the group", "say which part of the custom feels uncomfortable"]],
+  [ // The Lovers
+   ["an agreement reached by speaking frankly", "name the point on which you genuinely agree"],
+   ["a difference of opinion beneath an apparent agreement", "ask where your expectations part company"]],
+  [ // The Chariot
+   ["the energy of working towards a common goal", "give a shared plan a clear destination"],
+   ["people pulling a shared plan in different directions", "check that everyone is still aiming for the same thing"]],
+  [ // Strength
+   ["the trust that comes from a measured response", "give someone time to finish a difficult thought"],
+   ["the pressure to keep the peace single-handedly", "let someone know where your patience is wearing thin"]],
+  [ // The Hermit
+   ["the distance that helps you find your own words", "think through what you want to say before reaching out"],
+   ["a gap in contact that is getting harder to bridge", "send a small invitation that is easy to answer"]],
+  [ // Wheel of Fortune
+   ["an unexpected chance to reconnect", "make room for a conversation that was difficult to arrange before"],
+   ["a pattern you keep falling into together", "try a different response at the point where the pattern begins"]],
+  [ // Justice
+   ["the need to hear both accounts of an incident", "give each person an uninterrupted chance to speak"],
+   ["a judgement made before every voice was heard", "ask whose account is missing"]],
+  [ // The Hanged Man
+   ["a chance to reconsider an interaction", "let the first interpretation settle before responding"],
+   ["the cost of always being the one who makes allowances", "ask for a change that would make the arrangement fairer"]],
+  [ // Death
+   ["a change in the part you play in someone’s life", "acknowledge what has changed between you"],
+   ["an expectation left over from an earlier friendship", "ask what kind of contact fits your lives now"]],
+  [ // Temperance
+   ["the give and take that lets two people meet halfway", "offer a compromise small enough to try this week"],
+   ["a compromise that has become one-sided", "say which adjustment you need the other person to make"]],
+  [ // The Devil
+   ["an obligation you follow without asking whether you agreed to it", "check which part of the obligation is really yours"],
+   ["a chance to step out of an unwanted role", "turn down one request you would once have accepted automatically"]],
+  [ // The Tower
+   ["a disagreement that brings something unspoken into the open", "make space to hear what the disagreement revealed"],
+   ["a tension that is easier to address early", "raise a concern privately before frustration grows"]],
+  [ // The Star
+   ["a sign of goodwill after a difficult spell", "acknowledge a small effort to reconnect"],
+   ["a loss of confidence about reaching out", "start with a low-pressure invitation"]],
+  [ // The Moon
+   ["an impression that may owe more to worry than to what was said", "check what you heard with the person who said it"],
+   ["a misunderstanding you can now put into words", "compare what was meant with what was heard"]],
+  [ // The Sun
+   ["the ease of a conversation in which nobody has to perform", "tell someone what you appreciated about your time together"],
+   ["the effort of looking cheerful for everyone else", "give someone a truthful answer about how you are doing"]],
+  [ // Judgement
+   ["a chance to clear the air after a conversation ended badly", "reach out with a specific acknowledgement"],
+   ["a label that no longer fits the person in front of you", "let the present conversation count on its own terms"]],
+  [ // The World
+   ["a shared effort that has come full circle", "thank someone for their particular part in it"],
+   ["unfinished business after an apparent goodbye", "check whether a final conversation would be welcome"]]
+ ],
+ path:[
+  [ // The Fool
+   ["a path you have never tried", "give it a trial run while you can still change course"],
+   ["an attractive option with a cost you have yet to check", "find out what the first month would actually involve"]],
+  [ // The Magician
+   ["a possibility you already have the means to test", "make a working version with what you have"],
+   ["an impressive option with little to show for it", "look at an ordinary day on that path before choosing it"]],
+  [ // The High Priestess
+   ["a preference you can hear when the advice dies down", "spend a little time with the choice before discussing it"],
+   ["other people’s expectations crowding out your own", "separate what you know from what you have been told"]],
+  [ // The Empress
+   ["a possibility that needs time and care to grow", "look at what would sustain this choice after the first few weeks"],
+   ["a commitment that would leave little energy for yourself", "allow for recovery time when comparing the options"]],
+  [ // The Emperor
+   ["the security of a dependable arrangement", "find out which commitments would give you a sound footing"],
+   ["a plan so rigid that it leaves no room to adapt", "identify one condition you could renegotiate"]],
+  [ // The Hierophant
+   ["a familiar route with people who can guide you", "ask someone with experience of the path you are considering what surprised them"],
+   ["a version of success that may belong to someone else", "describe a good day on your own terms"]],
+  [ // The Lovers
+   ["two worthwhile options that ask different things of you", "choose the trade-off you can live with"],
+   ["a choice held up by conflicting loyalties", "name the person or value each option serves"]],
+  [ // The Chariot
+   ["a direction you are ready to pursue", "pick a first milestone you can recognise when you reach it"],
+   ["pressure to move before you know where you want to go", "slow the decision down long enough to compare destinations"]],
+  [ // Strength
+   ["the courage to take a modest but demanding step", "choose a challenge you can approach with patience"],
+   ["the fear that needing support makes a choice impossible", "find out what help would actually be available"]],
+  [ // The Hermit
+   ["an answer that emerges when you step away from other opinions", "consider each option in private before comparing notes"],
+   ["a decision that has been going round in your head", "talk it through with someone who will leave the choice to you"]],
+  [ // Wheel of Fortune
+   ["an option made possible by a change of timing", "check again on a door that used to be closed"],
+   ["a familiar problem that could follow you into either option", "work out which part of the pattern you can change"]],
+  [ // Justice
+   ["a decision with consequences for more than one person", "check who bears the cost of each option"],
+   ["a comparison that gives one option an unfair advantage", "apply the same test to both paths"]],
+  [ // The Hanged Man
+   ["the value of seeing the choice from another angle", "ask what you would notice if you could postpone the decision briefly"],
+   ["a decision postponed without a clear reason", "set a date to review what waiting has achieved"]],
+  [ // Death
+   ["a chapter you are ready to close", "decide what you want to carry into the next part of your life"],
+   ["the fear of losing something familiar", "separate what you would really lose from what could come with you"]],
+  [ // Temperance
+   ["an alternative that combines parts of both plans", "test whether the two options have to be mutually exclusive"],
+   ["two commitments that may not fit in the same week", "put both options on an actual calendar"]],
+  [ // The Devil
+   ["the pull of an option that is hard to refuse", "weigh its immediate reward against the freedom it would cost"],
+   ["a freedom you did not realise you had", "test whether a presumed restriction still applies"]],
+  [ // The Tower
+   ["a change that calls a basic assumption into question", "recheck the facts your plans depended on"],
+   ["a weak point you can still repair", "find out what it would take to make the risk manageable"]],
+  [ // The Star
+   ["a possibility that makes the future feel more open", "take one modest step towards the option that restores your energy"],
+   ["doubt about whether a hoped-for option is realistic", "look for one piece of evidence that would help you decide"]],
+  [ // The Moon
+   ["an important unknown in the choice ahead", "identify the fact that would make the biggest difference"],
+   ["a question you can finally investigate", "check the assumption that has been hardest to pin down"]],
+  [ // The Sun
+   ["a clear glimpse of what a satisfying day could look like", "compare the options by the everyday life each would allow"],
+   ["a choice that looks good to others but feels less convincing in private", "consider what you would choose if no one were watching"]],
+  [ // Judgement
+   ["a second chance to make a choice on different terms", "ask what you could do differently this time"],
+   ["fear of repeating a previous mistake", "identify one condition that makes this decision different"]],
+  [ // The World
+   ["the sense that one chapter is complete", "take stock of what this chapter gives you for the next one"],
+   ["a loose end that makes it hard to move on", "decide what really needs finishing before you leave"]]
+ ]
+};
+
 function readCard(pick){
  const [name,up,down]=englishDeck[pick.id];
  const [keywords,meaning,action,question]=pick.reversed?down:up;
- return {...pick,name,sign:pick.reversed?'Reversed':'Upright',keywords,meaning,action,question,focus:keywords.split(' · ')[0].toLowerCase()};
+ return {...pick,name,sign:pick.reversed?'Reversed':'Upright',keywords,meaning,action,question};
 }
 function cardLabel(card){return card.name+' ('+card.sign.toLowerCase()+')';}
 function positionName(i,count){
  const roles=count===7?['Past','Present','Near future','Advice','Their perspective','Your feelings','Likely direction']:['Past','Present','Near future','The obstacle','A way forward'];
  return roles[i];
 }
-const situations={love:'your relationship',work:'your work or studies',social:'this connection',path:'the choice ahead',daily:'your day'};
+// These cards describe a difficulty in this orientation. Some reversals are
+// helpful developments (the Moon clearing, for example), even in a crossing.
+const difficultUpright=new Set([15,16,18]);
+const easingReversals=new Set([15,18]);
+const concerns={
+ love:'what is happening between you',work:'your work or studies',
+ social:'how you get on with this person',path:'the decision ahead'
+};
+function readingInContext(card,theme){
+ const face=card.reversed?1:0;
+ const [scene,step]=themeReadings[theme][card.id][face];
+ return {scene,step,challenging:card.reversed?!easingReversals.has(card.id):difficultUpright.has(card.id)};
+}
+function sentence(fragment){return fragment[0].toUpperCase()+fragment.slice(1)+'.';}
 
 function englishPosition(cards,i,mode,theme,labels){
- const c=cards[i],focus=c.focus,context=situations[theme];
- if(mode==='daily')return c.action;
+ const card=cards[i];
+ if(mode==='daily')return card.action;
+ const here=readingInContext(card,theme);
+ const at=index=>readingInContext(cards[index],theme);
  if(mode==='fork'){
-  if(!i)return 'Use '+focus+' as a lens for comparing the two paths. '+c.question;
-  const choice=choiceTitle(labels,i<3?0:1);
-  return i%2?'An early question for “'+choice+'” is whether there is room for '+focus+'. '+c.action:
-   'Further along “'+choice+'”, the theme to watch is '+focus+'. '+c.question;
+  if(i===0)return 'A useful starting point for comparing your options is '+here.scene+'. '+card.question;
+  const name=choiceTitle(labels,i<3?0:1);
+  if(i%2)return 'Something to look for early on if you choose “'+name+'” is '+here.scene+'. '+sentence(here.step);
+  return 'Further along this path, you may encounter '+here.scene+'. Before deciding on “'+name+'”, '+here.step+'.';
  }
- if(mode==='relation')return [
-  'You may value '+focus+' more than you have been able to say. '+c.question,
-  'Look for signs of '+focus+' in how you respond to each other. '+c.meaning,
-  'For your next conversation, try this. '+c.action][i];
- if(mode==='celtic')return [
-  'The present issue in '+context+' turns on '+focus+'. '+c.question,
-  'The crossing card asks how '+focus+' complicates the situation. '+c.question,
-  'The aim behind your efforts may involve '+focus+'. '+c.question,
-  'Underneath the visible issue lies a pattern of '+focus+'. '+c.meaning,
-  'An earlier experience of '+focus+' still colours how you see '+context+'.',
-  'The next development may give '+focus+' a more visible role. '+c.action,
-  'Your own contribution begins with something within reach. '+c.action,
-  'Notice where the people around you encourage or resist '+focus+'. '+c.question,
-  'Consider what you hope to gain from '+focus+', and what about it unsettles you.',
-  'If the present pattern continues, '+focus+' is likely to shape '+context+'. '+c.action][i];
- if(i===0)return 'Look back at a moment when '+focus+' shaped '+context+'. '+c.question;
- if(i===1)return 'Right now, pay attention to '+focus+' in '+context+'. '+c.action;
- if(i===2)return 'In the near future, watch how '+focus+' changes what feels possible. '+c.question;
- if(mode==='hexagram')return [
-  'The advice is practical. '+c.action,
-  'The card suggests asking how the other person experiences '+focus+', and giving them room to answer.',
-  'Your feelings may be tied to '+focus+'. '+c.question,
-  'The direction of this connection depends in part on how you handle '+focus+'. '+c.action][i-3];
- return i===3?'The obstacle may be easy to recognise through this question. '+c.question:'To work with the obstacle, try this step. '+c.action;
+ if(mode==='relation'){
+  if(i===0)return 'Think about what '+here.scene+' has meant to you in this connection. '+card.question;
+  if(i===1)return 'Think of your last exchange. Did you notice '+here.scene+'? Compare that moment with what the first card brought to mind.';
+  return 'The next conversation is a chance to '+here.step+'. Notice what the other person adds when they have time to answer.';
+ }
+ if(mode==='celtic'){
+  switch(i){
+   case 0:return 'In a reading about '+concerns[theme]+', this card draws attention to '+here.scene+'. '+card.question;
+   case 1:return here.challenging
+    ? 'Crossing '+cardLabel(cards[0])+', this card points to '+here.scene+'. That could make it harder to '+at(0).step+'.'
+    : 'The crossing card can lend a hand here. '+sentence(here.step)+' That may change how you deal with '+at(0).scene+'.';
+   case 2:return 'Above the cross, this is a wish or intention. You may want to '+here.step+', even while the crossing influence is still at work.';
+   case 3:return 'Beneath the cross, this card points to '+here.scene+'. When did you first come to expect something like this?';
+   case 4:return 'The card behind the cross asks you to look back. Do you remember dealing with '+here.scene+'? Consider what has changed since then.';
+   case 5:return 'In the near future, watch for '+here.scene+'. One way to prepare is to '+here.step+'.';
+   case 6:return 'Your part is quite practical here. '+sentence(here.step)+' You can take that step without waiting for the whole situation to change.';
+   case 7:return 'This position concerns the conditions around you. Look for signs of '+here.scene+' in what other people are doing or asking of you.';
+   case 8:return 'Notice how you feel about the prospect of '+here.scene+'. '+card.question+' Your answer may say more about what matters to you than about what will happen.';
+   case 9:return here.challenging
+    ? 'If things carry on as they are, watch for '+here.scene+'. The card in your own position gives you a practical starting point. See whether you can '+at(6).step+'.'
+    : 'One possibility from here is '+here.scene+'. To give it a chance, '+here.step+'.';
+  }
+ }
+ if(i===0)return 'Looking back, see whether you recognise '+here.scene+'. '+card.question;
+ if(i===1)return 'Where the first card looked back, this one brings you to '+here.scene+'. One thing you can do now is '+here.step+'.';
+ if(i===2)return 'Looking ahead, watch for '+here.scene+'. One way to meet that possibility is to '+here.step+'.';
+ if(mode==='hexagram'){
+  if(i===3)return 'The advice concerns your next move, whatever the other person decides. '+sentence(here.step);
+  if(i===4)return 'Consider how the other person might experience '+here.scene+'. What have they actually told you about it, and what would you still like to ask?';
+  if(i===5)return 'The last card invited you to listen to them. Now consider your own experience of '+here.scene+'. '+card.question;
+  return 'As the relationship develops, watch for '+here.scene+'. The advice card suggests something you can do now. '+sentence(at(3).step);
+ }
+ return i===3?'What might get in the way is '+here.scene+'. '+card.question
+  :'The fourth card identified '+at(3).scene+'. As a way of working with it, try to '+here.step+'.';
 }
+
 function englishSummary(cards,mode,theme,labels){
- const first=cards[0],last=cards.at(-1);
+ const first=cards[0];
  if(mode==='daily')return [
   ['Today’s focus',[cardLabel(first)+'\n'+first.meaning]],
-  ['A moment to notice',[first.question+' Keep it in mind when a familiar situation comes up, and notice which detail changes your answer.']],
-  ['One thing to try',[first.action+' This evening, recall what happened when you tried it.']]];
- const note=i=>roleTitle(mode,i,labels)+' · '+cardLabel(cards[i])+'\n'+englishPosition(cards,i,mode,theme,labels);
+  ['Something to notice',[first.question+' See what comes to mind when you encounter a familiar situation today.']],
+  ['One thing to try',[first.action+' This evening, think back to what happened when you tried it.']]];
+ const parts=cards.map(card=>readingInContext(card,theme));
+ const label=i=>cardLabel(cards[i]);
+ if(mode==='hexagram'){
+  const [past,now,next,advice,theirs,yours,outcome]=parts;
+  const outlook=outcome.challenging
+   ? 'If things continue as they are, pay attention to '+outcome.scene+'.'
+   : 'As the relationship develops, you may notice '+outcome.scene+'.';
+  const perspectives=theirs.challenging===yours.challenging
+   ? 'You may recognise something of your own experience in theirs. Ask where your accounts differ.'
+   : 'The same exchange may feel easier for one of you than for the other. Give each person time to describe it.';
+  return [
+   ['Where the relationship stands',['You may recognise '+now.scene+' between you at the moment. A useful next move is to '+advice.step+'. '+outlook]],
+   ['From the past to the present',[
+    label(0)+' looks back on '+past.scene+'. Think of what you learned to expect from each other then. '+label(1)+' brings the focus to '+now.scene+'. Does that old expectation still fit what is happening between you?',
+    label(2)+' looks a little further ahead. Watch for '+next.scene+'. '+
+     (now.challenging&&!next.challenging?'If you see that opening, you need not respond as you did when things felt harder. ':!now.challenging&&next.challenging?'What is working between you now could help you through that moment. ':'')+sentence(next.step)]],
+   ['How each of you sees it',[
+    'On their side, '+label(4)+' raises a question about '+theirs.scene+'. Only they can say how that feels. On your side, '+label(5)+' asks you to notice your own response to '+yours.scene+'. '+perspectives,
+    'That is where the advice from '+label(3)+' comes in. When you next speak, '+advice.step+'.']],
+   ['Where this could lead',[
+    label(6)+(outcome.challenging?' draws attention to a possible difficulty ahead, especially around ':' suggests you may begin to notice ')+outcome.scene+'. '+sentence(outcome.step)+' Notice how the other person responds before deciding what the next step should be.']]
+  ];
+ }
+ if(mode==='celtic'){
+  const [present,cross,aim,root,past,near,self,around,inner,end]=parts;
+  const opening=cross.challenging
+   ? 'With '+cross.scene+' in the way, it may take some work to '+aim.step+'.'
+   : 'One way to approach '+present.scene+' is to '+cross.step+'.';
+  return [
+   ['At the heart of the question',[opening+' For now, look for an opportunity to '+self.step+'.']],
+   ['The situation and what crosses it',[
+    'For your question about '+concerns[theme]+', '+label(0)+' points to '+present.scene+'. '+label(1)+', the crossing card, draws attention to '+cross.scene+'. '+
+      (cross.challenging?'This may explain why it has been hard to '+present.step+'.':'This could make it easier to '+present.step+'.'),
+    label(2)+' sits above those two cards, in the position of your aim. You may want to '+aim.step+'. Use that aim to judge which part of the present situation deserves your attention first.']],
+   ['What you bring into the near future',[
+    'At the root, '+label(3)+' asks you to consider the lasting influence of '+root.scene+'. '+label(4)+' recalls something more recent: '+past.scene+'. Which expectations still serve you, and which belong to that earlier experience?',
+    'In the near future, '+label(5)+' suggests watching for '+near.scene+'. If you recognise it, '+near.step+'.']],
+   ['Your part and the world around you',[
+    label(6)+' shows where you have a say. You can '+self.step+'. '+label(7)+' turns to the conditions around you and points to '+around.scene+'. Consider how much you can do yourself and where you might need someone else’s cooperation.',
+    'Among your hopes and fears, '+label(8)+' brings up '+inner.scene+'. '+cards[8].question+' Compare your answer with what you have actually seen happening around you.']],
+   ['Where this could lead',[
+    label(9)+(end.challenging?' suggests keeping an eye on '+end.scene+' if the current pattern continues.':' suggests that the path ahead may hold '+end.scene+'.')+
+     ' '+sentence(end.step)+' With your original aim in mind, ask whether doing so would help you '+aim.step+'.']]
+  ];
+ }
+ const note=i=>roleTitle(mode,i,labels)+' · '+label(i)+'\n'+englishPosition(cards,i,mode,theme,labels);
+ const last=parts.at(-1);
  let opening;
  if(mode==='fork'){
-  opening='Weigh both paths against '+first.focus+'. “'+choiceTitle(labels,0)+'” moves from '+cards[1].focus+' toward '+cards[2].focus+'. “'+choiceTitle(labels,1)+'” brings '+cards[3].focus+' into a question of '+last.focus+'.';
- }else if(mode==='celtic'){
-  opening='The central tension in '+situations[theme]+' is between '+first.focus+' and '+cards[1].focus+'. Your aim is '+cards[2].focus+', but the outcome card asks you to make room for '+last.focus+'.';
- }else if(mode==='hexagram'){
-  opening='A relationship shaped by '+first.focus+' now brings up '+cards[1].focus+'. As '+cards[2].focus+' comes into view, balance your need for '+cards[5].focus+' with their possible need for '+cards[4].focus+'. The advice card points to '+cards[3].focus+' as a way to approach '+last.focus+'.';
+  opening='The choice turns on '+parts[0].scene+'. With “'+choiceTitle(labels,0)+'”, consider what it would take to '+parts[2].step+'. With “'+choiceTitle(labels,1)+'”, ask whether you would have room to '+parts[4].step+'.';
  }else if(mode==='relation'){
-  opening='You bring '+first.focus+' to this connection. Look for '+cards[1].focus+' in the exchanges between you, and let '+last.focus+' guide the next conversation.';
+  opening='What matters to you may have roots in '+parts[0].scene+'. If you notice '+parts[1].scene+' between you, the next conversation offers a chance to '+last.step+'.';
  }else{
-  opening='In '+situations[theme]+', a past marked by '+first.focus+' meets a present question of '+cards[1].focus+'. The next step calls for '+cards[2].focus+'.';
-  if(cards[3])opening+=' Watch for '+cards[3].focus+' as a sticking point.';
-  if(cards[4])opening+=' The fifth card suggests working with it through '+cards[4].focus+'.';
+  opening='Looking back on '+concerns[theme]+', you may recognise '+parts[0].scene+'. Today the question is how to '+parts[1].step+'. In the near future, watch for '+parts[2].scene+'. '+sentence(parts[2].step);
+  if(parts[3])opening+=' The difficulty to watch for is '+parts[3].scene+'.';
+  if(parts[4])opening+=' One way through it is to '+parts[4].step+'.';
  }
  return [
   ['The overall picture',[opening]],
