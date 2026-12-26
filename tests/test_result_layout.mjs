@@ -13,7 +13,7 @@ function exporter(){
  const canvas={getContext:()=>new Proxy(ctx,{get:(o,k)=>o[k]??(()=>{})}),toBlob:callback=>callback({})};
  const article={querySelector:()=>({}),lastElementChild:{querySelector:()=>({})}};
  const source=['spreads','result-image'].map(f=>readFileSync(new URL('../docs/'+f+'.js',import.meta.url),'utf8')).join('\n');
- const make=runInNewContext(source+'\nmakeResultImage',{
+ const make=runInNewContext(source+'\ndrawResultCanvas',{
   room:{querySelector:()=>article},document:{createElement:()=>canvas,body:{}},
   getComputedStyle:()=>({fontSize:'16px',fontFamily:'serif',fontWeight:'400'}),
   cardArtwork:()=>({naturalWidth:320,naturalHeight:545,decode:async()=>{}}),Intl

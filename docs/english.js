@@ -1,20 +1,5 @@
 'use strict';
 
-// Use the same spread coordinates, draw IDs and orientations in either language.
-const englishSpreads={
- timeline:['Three-card spread','Follow a situation through time','Read the past, the present and the near future.'],
- hexagram:['Hexagram','Explore a relationship','Seven cards connect your feelings, the other person’s perspective and a possible direction.'],
- relation:['Relationship spread','Understand a connection','Explore what matters to you, what happens between you and how to approach the next conversation.',['What matters to you','Between you','Your next conversation']],
- fork:['Two paths','Compare two choices','Trace each path from its first step to what might follow.',['Your deciding principle','First steps on A','Further along A','First steps on B','Further along B']],
- celtic:['Celtic Cross','Look at the wider picture','Ten cards explore what is happening, what lies beneath it and where it may lead.',['The situation','The crossing influence','Your aim','The foundation','The receding past','The near future','Your part','Your surroundings','Hopes and fears','The likely direction']],
- daily:['Daily card','Draw a card for today','A focus, a moment to notice and a practical step.',['Today’s focus']]
-};
-for(const [id,[name,title,detail,roles]] of Object.entries(englishSpreads)){
- Object.assign(spreads[id],{name,title,detail});
- if(roles)spreads[id].roles=roles;
-}
-for(const [id,name] of Object.entries({work:'Work & study',love:'Love',social:'Relationships',path:'Life choices',daily:'Daily card'}))themes[id].name=name;
-
 // Each orientation has its own image reading, practical action and question.
 const englishDeck=[
  ['The Fool',

@@ -1,5 +1,5 @@
 'use strict';
-const wordSegmenter=Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null;
+let wordSegmenter;
 
 function imageTextLines(ctx,text,width){
  if(!text)return [];
@@ -7,11 +7,12 @@ function imageTextLines(ctx,text,width){
   const lines=[];let line='';
   for(const word of text.split(/\s+/)){
    const next=line?line+' '+word:word;
-   if(line&&ctx.measureText(next).width>width){lines.push(line);line='';}
-   if(ctx.measureText(word).width>width){
+   if(ctx.measureText(next).width<=width){line=next;continue;}
+   if(line)lines.push(line);
+   if(next===word||ctx.measureText(word).width>width){
     const parts=imageTextLines(ctx,word,width);
     lines.push(...parts.slice(0,-1));line=parts.at(-1);
-   }else line=line?line+' '+word:word;
+   }else line=word;
   }
   if(line)lines.push(line);
   return lines;
@@ -20,7 +21,8 @@ function imageTextLines(ctx,text,width){
  const letters=Array.from(text),lines=[];
  const opening='「『（【〈《',closing='、。，．？！：；」』）】〉》ぁぃぅぇぉっゃゅょァィゥェォッャュョー';
  const boundaries=new Set();
- if(wordSegmenter){
+ if(Intl.Segmenter){
+  wordSegmenter??=new Intl.Segmenter('ja',{granularity:'word'});
   let offset=0;
   for(const part of text.split(/(（[正逆]位置）)/u)){
    const words=/^（[正逆]位置）$/u.test(part)?[{segment:part}]:wordSegmenter.segment(part);
@@ -50,7 +52,7 @@ function imageTextLines(ctx,text,width){
  return lines;
 }
 
-async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
+async function drawResultCanvas(cards,sections,wide=false,mode,displayWidth=393){
  // Copy the displayed reading's type hierarchy and colors at a fixed export resolution.
  const article=room.querySelector('.summary-reading');
  const panel=getComputedStyle(article);
@@ -199,7 +201,11 @@ async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
   reduced.imageSmoothingQuality='high';
   reduced.drawImage(canvas,0,0,output.width,output.height);
  }
- return new Promise((resolve,reject)=>output.toBlob(blob=>blob?resolve(blob):reject(new Error('Image encoding failed')),wide?'image/jpeg':'image/png',0.9));
+ return output;
+}
+
+function encodeResult(canvas,type){
+ return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Image encoding failed')),type,.9));
 }
 
 async function saveShareImage(url,jpeg,signal,onWait){
@@ -242,4 +248,130 @@ async function saveShareImage(url,jpeg,signal,onWait){
   backoff=Math.min(60000,backoff*2);
  }
  signal.throwIfAborted();
+}
+
+function addShareControls(stage,cards,sections,key,progress){
+ const status=document.createElement('span');
+ status.className='share-status';status.setAttribute('role','status');
+ function showStatus(copied,label){
+  const path=copied?'m4 12 5 5L20 6':'m6 6 12 12M18 6 6 18';
+  status.innerHTML='<svg viewBox="0 0 24 24" role="img"><title>'+label+'</title><path d="'+path+'"/></svg>';
+ }
+
+ const description=local('選んだカードの配置と向き、総合鑑定の全文','Your spread, card orientations and full reading');
+ const original=document.createElement('a');
+ original.className='result-original';original.id='result-image';original.hidden=true;
+ const enlarged=location.hash==='#result-image';
+ original.classList.toggle('enlarged',enlarged);
+ original.href='?r='+encodeURIComponent(key)+(enlarged?'':'#result-image');
+ if(!enlarged){original.target='_blank';original.rel='noopener';}
+ original.setAttribute('aria-label',enlarged?local('総合鑑定の先頭へ','Back to the reading'):local('共有画像を別のタブで拡大','Open the full-size reading in a new tab'));
+
+ let png;
+ const share=button(local('画像をコピー','Copy image'),async()=>{
+  if(!navigator.clipboard?.write||!window.ClipboardItem){
+   showStatus(false,local('クリップボード非対応','Clipboard unavailable'));
+   return;
+  }
+  status.replaceChildren();
+  share.disabled=true;
+  try{
+   await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
+   showStatus(true,local('コピー完了','Image copied'));
+  }catch{
+   showStatus(false,local('コピー失敗','Copy failed'));
+  }finally{
+   share.disabled=false;
+  }
+ },'copy-button');
+ share.setAttribute('aria-label',share.textContent);
+ share.prepend(status);
+ const xStatus=document.createElement('span');
+ xStatus.className='x-share-status';xStatus.setAttribute('role','status');
+ const resultUrl=new URL(english?'/URANUS_TAROT/english':'/URANUS_TAROT/', 'https://31916.ch');
+ resultUrl.searchParams.set('r',key);
+ resultUrl.searchParams.set('share','1');
+ const imageUrl=new URL('preview/'+key+'.jpg',resultUrl);
+ const xShare=button(local('Xで共有','Share on X'),async()=>{
+  xShare.disabled=true;
+  xStatus.textContent=local('Xのプレビュー画像を準備しています。','Preparing your image for X…');
+  try{
+   const jpeg=await encodeResult(await drawResultCanvas(cards,sections,true,mode),'image/jpeg');
+   const image=await saveShareImage(imageUrl,jpeg,scene,seconds=>{
+    xStatus.textContent=local('画像の準備を待っています。約'+seconds+'秒後に自動で再確認します。','Retrying in '+seconds+' seconds…');
+   });
+   scene.throwIfAborted();
+   resultUrl.searchParams.set('img',image);
+   const intent=new URL('https://x.com/intent/tweet');
+   const spreadName=mode==='hexagram'?'7枚スプレッド（ヘキサグラム）':spreads[mode].name;
+   intent.searchParams.set('text',english?`${mode==='daily'?'I drew my daily card':'My '+spreads[mode].name.toLowerCase()+' reading for '+topic.toLowerCase()} at Uranus Tarot.\n${resultUrl.href}`:`「天王星の占い室」で、${topic}を${spreadName}で占いました。\n${resultUrl.href}`);
+   xStatus.textContent='';
+   location.assign(intent.href);
+  }catch(error){
+   if(!scene.aborted)xStatus.textContent=error.message==='SHARE_CAPACITY'?local('共有画像の保存先が満杯です。画像をコピーできます。','Share storage is full. You can still copy the image.'):local('この鑑定の共有画像を保存できませんでした。','Could not save the share image.');
+  }finally{
+   xShare.disabled=false;
+  }
+ },'x-share-button');
+ const actions=document.createElement('div');
+ actions.className='result-actions';
+ actions.append(button(local('もう一度占う','Read again'),start,'restart-button'),xShare,share,xStatus);
+ share.disabled=true;xShare.disabled=true;
+ stage.append(original,actions);
+ const scene=pageMotion.signal;
+ const wide=location.hash==='#x-preview';
+ let revision=0,objectUrl,lastWidth,resizeTimer;
+ const observer=new ResizeObserver(entries=>{
+  if(Math.round(entries[0].contentRect.width)===lastWidth)return;
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>render().catch(failed),120);
+ });
+ scene.addEventListener('abort',()=>{
+  clearTimeout(resizeTimer);observer.disconnect();
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+ },{once:true});
+ function finishLoading(){
+  progress.remove();stage.removeAttribute('aria-busy');
+ }
+ function failed(){
+  if(scene.aborted)return;
+  finishLoading();
+  showStatus(false,local('共有画像の作成失敗','Could not create the image'));
+ }
+ async function render(){
+  const width=Math.max(1,Math.round(stage.getBoundingClientRect().width));
+  if(width===lastWidth||scene.aborted)return;
+  lastWidth=width;
+  const version=++revision;
+  const stale=()=>scene.aborted||version!==revision;
+  const canvas=await drawResultCanvas(cards,sections,wide,mode,width);
+  if(stale())return;
+  if(!wide){
+   // Display exactly the bitmap that is being copied, before PNG encoding
+   // and decoding finish. Keep the native image for saving and dragging.
+   canvas.className='result-preview';
+   canvas.setAttribute('role','img');canvas.setAttribute('aria-label',description);
+   original.replaceChildren(canvas);original.hidden=false;
+   finishLoading();
+   if(version===1){
+    share.disabled=false;xShare.disabled=false;
+    observer.observe(stage);
+    if(enlarged)original.scrollIntoView({block:'start'});
+   }
+  }
+  const encoded=encodeResult(canvas,wide?'image/jpeg':'image/png');
+  if(!wide)png=encoded;
+  const blob=await encoded;
+  if(stale())return;
+  const url=URL.createObjectURL(blob);
+  const preview=new Image();preview.className='result-preview';preview.alt=description;preview.src=url;
+  try{await preview.decode();}catch(error){URL.revokeObjectURL(url);throw error;}
+  if(stale()){URL.revokeObjectURL(url);return;}
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+  objectUrl=url;
+  if(wide){
+   preview.id='x-preview';document.body.replaceChildren(preview);
+  }else original.replaceChildren(preview);
+ }
+ render().catch(failed);
 }
