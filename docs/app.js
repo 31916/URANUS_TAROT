@@ -3,9 +3,13 @@ const room=document.querySelector('#room');
 const homeContent=Array.from(room.children);
 const navigation=document.querySelector('.reading-nav');
 const sources=document.currentScript.dataset;
-// A cached entry page can predate the table split.
-sources.table??='table.js';
-if(english)sources.readings??='english.js';
+// Older entry pages loaded the English catalogue eagerly and can still
+// reference the export-only renderer from before the table split.
+if(!sources.table){
+ sources.table='table.js';
+ sources.image='result-image.js?view=canvas';
+ if(english&&typeof englishSummary!=='function')sources.readings='english.js';
+}
 const bottomBar=document.querySelector('.bottom-bar');
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const previousSteps=[];
