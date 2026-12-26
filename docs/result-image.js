@@ -154,18 +154,17 @@ async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
   const [col,row]=shape?shape.points[i]:positions[i];
   const x=width/2+(shape?(col-shape.width/2)*cardWidth:(col-1)*columnWidth);
   const centerY=cardTop+(shape?row*cardWidth:row*stepY+cardHeight/2);
-  const image=images[i],frame=cardFrame(card.id);
-  const sw=image.naturalWidth*frame.w,sh=image.naturalHeight*frame.h;
-  const scale=Math.min(cardWidth/sw,cardHeight/sh);
-  const w=sw*scale,h=sh*scale,radius=w*.022;
+  const image=images[i],scale=Math.min(cardWidth/image.naturalWidth,cardHeight/image.naturalHeight);
+  const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
   ctx.save();ctx.translate(x,centerY);
   if(mode==='celtic'&&i===1)ctx.rotate(Math.PI/2);
   if(card.reversed)ctx.rotate(Math.PI);
-  ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,radius);
-  ctx.shadowColor='#04161d';ctx.shadowBlur=8;ctx.shadowOffsetY=3;
-  ctx.fillStyle='#e2ceaa';ctx.fill();ctx.shadowColor='transparent';ctx.clip();
-  ctx.drawImage(image,frame.x*image.naturalWidth,frame.y*image.naturalHeight,sw,sh,-w/2,-h/2,w,h);
-  ctx.restore();
+  ctx.shadowColor='#04161d';ctx.shadowBlur=10;ctx.shadowOffsetY=3;
+  ctx.fillStyle='#e2ceaa';
+  if(mode==='celtic')ctx.fillRect(-cardWidth/2,-cardHeight/2,cardWidth,cardHeight);
+  else ctx.fillRect(-w/2-1,-h/2-1,w+2,h+2);
+  ctx.shadowColor='transparent';
+  ctx.drawImage(image,-w/2,-h/2,w,h);ctx.restore();
  });
 
  ctx.restore();
