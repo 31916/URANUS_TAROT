@@ -92,7 +92,7 @@ const themeReadings={
    ["the thrill of getting to know someone", "suggest something neither of you has tried"],
    ["a promise made in the excitement of the moment", "check what each of you understood when you last made plans"]],
   [ // The Magician
-   ["the effect of making the first move", "say plainly what you would like to happen next"],
+   ["the difference it makes when one of you takes the initiative", "say plainly what you would like to happen next"],
    ["charming words that have yet to become action", "ask for one small gesture you could actually count on"]],
   [ // The High Priestess
    ["something you notice in the pauses between conversations", "give a quiet impression time to become a clear question"],
@@ -135,7 +135,7 @@ const themeReadings={
    ["a mismatch between how much time each of you has to give", "talk about a rhythm that both of you can sustain"]],
   [ // The Devil
    ["a familiar habit that keeps drawing you back together", "notice what happens just before the pattern repeats"],
-   ["a pattern you are beginning to recognise and change", "choose one moment to respond differently"]],
+   ["a chance to break a familiar pattern", "choose one moment to respond differently"]],
   [ // The Tower
    ["a surprise that exposes an old tension", "check what you can still rely on before deciding what to change"],
    ["a difficult subject you have both been skirting", "bring up one specific concern while it is still manageable"]],
@@ -375,6 +375,31 @@ function positionName(i,count){
 // helpful developments (the Moon clearing, for example), even in a crossing.
 const difficultUpright=new Set([15,16,18]);
 const easingReversals=new Set([15,18]);
+// In the aim position a difficult card can express the wish to change something.
+const celticAims=[
+ ['give a new possibility a fair try','know what you are taking on before you commit'],
+ ['put your abilities to good use','see a tangible result for your efforts'],
+ ['trust your own observations','tell your own judgement apart from other people’s opinions'],
+ ['give something you care about time to grow','care for others without wearing yourself out'],
+ ['build an arrangement you can rely on','have more say in the rules you live by'],
+ ['learn from someone whose experience you trust','find an approach that fits your own experience'],
+ ['make a choice you can stand behind','be clear about which commitment comes first'],
+ ['bring your efforts together in one direction','set a pace you can actually sustain'],
+ ['face something difficult with patience','ask for support without having to prove yourself first'],
+ ['make enough room to think something through','get a fresh perspective on a question you have carried alone'],
+ ['act on an opportunity while the timing is right','break a pattern that keeps setting you back'],
+ ['reach a fair understanding of what happened','bring an overlooked side of the story into the open'],
+ ['see the situation from another angle','know when it makes sense to stop waiting'],
+ ['make room for what comes after an ending','keep what still matters to you as things change'],
+ ['find a rhythm that leaves room for competing needs','restore a balance you can live with'],
+ ['understand the hold a habit has on you','gain a little more freedom over how you respond'],
+ ['find your footing after an unexpected change','address a weakness while you still have time'],
+ ['recover your sense of possibility','find evidence that your efforts are making a difference'],
+ ['get your bearings while some facts are still unclear','put a lingering doubt to rest'],
+ ['enjoy something that has gone well','recognise what feels worthwhile to you personally'],
+ ['make good use of a second chance','judge yourself by what you can do now'],
+ ['bring a chapter to a satisfying close','settle what still feels unfinished']
+];
 const concerns={
  love:'what is happening between you',work:'your work or studies',
  social:'how you get on with this person',path:'the decision ahead'
@@ -408,7 +433,7 @@ function englishPosition(cards,i,mode,theme,labels){
    case 1:return here.challenging
     ? 'Crossing '+cardLabel(cards[0])+', this card points to '+here.scene+'. That could make it harder to '+at(0).step+'.'
     : 'The crossing card can lend a hand here. '+sentence(here.step)+' That may change how you deal with '+at(0).scene+'.';
-   case 2:return 'Above the cross, this is a wish or intention. You may want to '+here.step+', even while the crossing influence is still at work.';
+   case 2:return 'Above the cross, this card suggests a wish to '+celticAims[card.id][Number(card.reversed)]+'. One way to pursue that aim is to '+here.step+'.';
    case 3:return 'Beneath the cross, this card points to '+here.scene+'. When did you first come to expect something like this?';
    case 4:return 'The card behind the cross asks you to look back. Do you remember dealing with '+here.scene+'? Consider what has changed since then.';
    case 5:return 'In the near future, watch for '+here.scene+'. One way to prepare is to '+here.step+'.';
@@ -450,7 +475,7 @@ function englishSummary(cards,mode,theme,labels){
   if(theirs.challenging&&yours.challenging)perspectives='Both cards suggest something difficult to put into words. Each of you could begin with one moment you wish had gone differently.';
   if(!theirs.challenging&&!yours.challenging)perspectives='Both cards leave room for connection. Ask which part of a recent moment together each of you would like to repeat.';
   return [
-   ['Where the relationship stands',['You may recognise '+now.scene+' between you at the moment. A useful next move is to '+advice.step+'. '+outlook]],
+   ['Where the relationship stands',['What stands out between you now is '+now.scene+'. It may help to '+advice.step+'. '+outlook]],
    ['From the past to the present',[
     label(0)+' looks back on '+past.scene+'. Think of what you learned to expect from each other then. '+label(1)+' brings the focus to '+now.scene+'. Does that old expectation still fit what is happening between you?',
     label(2)+' looks a little further ahead. Watch for '+next.scene+'. '+
@@ -459,20 +484,21 @@ function englishSummary(cards,mode,theme,labels){
     'On their side, '+label(4)+' raises a question about '+theirs.scene+'. Only they can say how that feels. On your side, '+label(5)+' asks you to notice your own response to '+yours.scene+'. '+perspectives,
     'That is where the advice from '+label(3)+' comes in. When you next speak, '+advice.step+'.']],
    ['Where this could lead',[
-    label(6)+(outcome.challenging?' draws attention to a possible difficulty ahead, especially around ':' suggests you may begin to notice ')+outcome.scene+'. '+sentence(outcome.step)+' Notice how the other person responds before deciding what the next step should be.']]
+    label(6)+(outcome.challenging?' draws attention to a possible difficulty ahead, especially around ':' points to ')+outcome.scene+'. '+sentence(outcome.step)+' Let their response guide what you do next.']]
   ];
  }
  if(mode==='celtic'){
   const [present,cross,aim,root,past,near,self,around,inner,end]=parts;
+  const wish=celticAims[cards[2].id][Number(cards[2].reversed)];
   const opening=cross.challenging
-   ? 'You may want to '+aim.step+'. Before you do, take a closer look at '+cross.scene+'.'
+   ? 'You may be trying to '+wish+'. On the way there, you may have to reckon with '+cross.scene+'.'
    : 'When you think about '+present.scene+', it may help to '+cross.step+'.';
   return [
-   ['At the heart of the question',[opening+' One step within your reach is to '+self.step+'.']],
+   ['At the heart of the question',[opening+' For now, '+self.step+'.']],
    ['The situation and what crosses it',[
     'For your question about '+concerns[theme]+', '+label(0)+' points to '+present.scene+'. '+label(1)+', the crossing card, draws attention to '+cross.scene+'. '+
       (cross.challenging?'This may explain why it has been hard to '+present.step+'.':'This could make it easier to '+present.step+'.'),
-    label(2)+' sits above those two cards, in the position of your aim. You may want to '+aim.step+'. Use that aim to judge which part of the present situation deserves your attention first.']],
+    label(2)+' sits above the cross. Here it expresses a wish to '+wish+'. In practical terms, that may mean finding a way to '+aim.step+'.']],
    ['What you bring into the near future',[
     'At the root, '+label(3)+' asks you to consider the lasting influence of '+root.scene+'. '+label(4)+' recalls something more recent: '+past.scene+'. Which expectations still serve you, and which belong to that earlier experience?',
     'In the near future, '+label(5)+' suggests watching for '+near.scene+'. If you recognise it, '+near.step+'.']],
@@ -480,8 +506,8 @@ function englishSummary(cards,mode,theme,labels){
     label(6)+' shows where you have a say. You can '+self.step+'. '+label(7)+' turns to the conditions around you and points to '+around.scene+'. Consider how much you can do yourself and where you might need someone else’s cooperation.',
     'Among your hopes and fears, '+label(8)+' brings up '+inner.scene+'. '+cards[8].question+' Compare your answer with what you have actually seen happening around you.']],
    ['Where this could lead',[
-    label(9)+(end.challenging?' suggests keeping an eye on '+end.scene+' if the current pattern continues.':' suggests that the path ahead may hold '+end.scene+'.')+
-     ' '+sentence(end.step)+' With your original aim in mind, ask whether doing so would help you '+aim.step+'.']]
+    label(9)+(end.challenging?' suggests keeping an eye on '+end.scene+' if the current pattern continues.':' points to '+end.scene+' as one possible outcome.')+
+     ' '+sentence(end.step)+' Would that bring you closer to your original aim? Think back to your wish to '+wish+'.']]
   ];
  }
  const note=i=>roleTitle(mode,i,labels)+' · '+label(i)+'\n'+englishPosition(cards,i,mode,theme,labels);
