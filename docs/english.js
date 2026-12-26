@@ -446,9 +446,9 @@ function englishSummary(cards,mode,theme,labels){
   const outlook=outcome.challenging
    ? 'If things continue as they are, pay attention to '+outcome.scene+'.'
    : 'As the relationship develops, you may notice '+outcome.scene+'.';
-  const perspectives=theirs.challenging===yours.challenging
-   ? 'You may recognise something of your own experience in theirs. Ask where your accounts differ.'
-   : 'The same exchange may feel easier for one of you than for the other. Give each person time to describe it.';
+  let perspectives='The same exchange may feel easier for one of you than for the other. Give each person time to describe it.';
+  if(theirs.challenging&&yours.challenging)perspectives='Both cards suggest something difficult to put into words. Each of you could begin with one moment you wish had gone differently.';
+  if(!theirs.challenging&&!yours.challenging)perspectives='Both cards leave room for connection. Ask which part of a recent moment together each of you would like to repeat.';
   return [
    ['Where the relationship stands',['You may recognise '+now.scene+' between you at the moment. A useful next move is to '+advice.step+'. '+outlook]],
    ['From the past to the present',[
@@ -465,10 +465,10 @@ function englishSummary(cards,mode,theme,labels){
  if(mode==='celtic'){
   const [present,cross,aim,root,past,near,self,around,inner,end]=parts;
   const opening=cross.challenging
-   ? 'With '+cross.scene+' in the way, it may take some work to '+aim.step+'.'
-   : 'One way to approach '+present.scene+' is to '+cross.step+'.';
+   ? 'You may want to '+aim.step+'. Before you do, take a closer look at '+cross.scene+'.'
+   : 'When you think about '+present.scene+', it may help to '+cross.step+'.';
   return [
-   ['At the heart of the question',[opening+' For now, look for an opportunity to '+self.step+'.']],
+   ['At the heart of the question',[opening+' One step within your reach is to '+self.step+'.']],
    ['The situation and what crosses it',[
     'For your question about '+concerns[theme]+', '+label(0)+' points to '+present.scene+'. '+label(1)+', the crossing card, draws attention to '+cross.scene+'. '+
       (cross.challenging?'This may explain why it has been hard to '+present.step+'.':'This could make it easier to '+present.step+'.'),
