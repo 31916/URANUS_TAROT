@@ -250,7 +250,13 @@ async function saveShareImage(url,jpeg,signal,onWait){
  signal.throwIfAborted();
 }
 
-function addShareControls(stage,cards,sections,key,progress){
+// Also used by reading sessions opened before canvas previews were introduced.
+async function makeResultImage(cards,sections,wide,mode,width){
+ const canvas=await drawResultCanvas(cards,sections,wide,mode,width);
+ return encodeResult(canvas,wide?'image/jpeg':'image/png');
+}
+
+function presentResult(stage,cards,sections,key,progress){
  const status=document.createElement('span');
  status.className='share-status';status.setAttribute('role','status');
  function showStatus(copied,label){
@@ -296,7 +302,7 @@ function addShareControls(stage,cards,sections,key,progress){
   xShare.disabled=true;
   xStatus.textContent=local('Xのプレビュー画像を準備しています。','Preparing your image for X…');
   try{
-   const jpeg=await encodeResult(await drawResultCanvas(cards,sections,true,mode),'image/jpeg');
+   const jpeg=await makeResultImage(cards,sections,true,mode);
    const image=await saveShareImage(imageUrl,jpeg,scene,seconds=>{
     xStatus.textContent=local('画像の準備を待っています。約'+seconds+'秒後に自動で再確認します。','Retrying in '+seconds+' seconds…');
    });

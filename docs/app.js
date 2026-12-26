@@ -3,6 +3,9 @@ const room=document.querySelector('#room');
 const homeContent=Array.from(room.children);
 const navigation=document.querySelector('.reading-nav');
 const sources=document.currentScript.dataset;
+// A cached entry page can predate the table split.
+sources.table??='table.js';
+if(english)sources.readings??='english.js';
 const bottomBar=document.querySelector('.bottom-bar');
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const previousSteps=[];
@@ -392,7 +395,7 @@ function summary(){
  progress.className='result-progress';progress.setAttribute('aria-label',local('鑑定画像を作成中','Preparing the reading image'));
  s.setAttribute('aria-busy','true');s.append(progress);
  loadScript(sources.image).then(()=>{
-  if(!scene.aborted)addShareControls(s,cards,sections,key,progress);
+  if(!scene.aborted)presentResult(s,cards,sections,key,progress);
  }).catch(()=>{
   if(scene.aborted)return;
   s.removeAttribute('aria-busy');
