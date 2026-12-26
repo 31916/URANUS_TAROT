@@ -154,17 +154,19 @@ async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
   const [col,row]=shape?shape.points[i]:positions[i];
   const x=width/2+(shape?(col-shape.width/2)*cardWidth:(col-1)*columnWidth);
   const centerY=cardTop+(shape?row*cardWidth:row*stepY+cardHeight/2);
-  const image=images[i],scale=Math.min(cardWidth/image.naturalWidth,cardHeight/image.naturalHeight);
-  const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
+  const image=images[i],frame=cardFrame(card.id);
+  // Match the reveal's .art-window: clip a 10:17 face and position the whole
+  // image in it. A srcset image's naturalWidth can be density-corrected.
+  const w=cardWidth,h=cardWidth*1.7,radius=w*.022;
   ctx.save();ctx.translate(x,centerY);
   if(mode==='celtic'&&i===1)ctx.rotate(Math.PI/2);
   if(card.reversed)ctx.rotate(Math.PI);
-  ctx.shadowColor='#04161d';ctx.shadowBlur=10;ctx.shadowOffsetY=3;
-  ctx.fillStyle='#e2ceaa';
-  if(mode==='celtic')ctx.fillRect(-cardWidth/2,-cardHeight/2,cardWidth,cardHeight);
-  else ctx.fillRect(-w/2-1,-h/2-1,w+2,h+2);
-  ctx.shadowColor='transparent';
-  ctx.drawImage(image,-w/2,-h/2,w,h);ctx.restore();
+  ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,radius);
+  ctx.shadowColor='#04161d';ctx.shadowBlur=8;ctx.shadowOffsetY=3;
+  ctx.fillStyle='#e2ceaa';ctx.fill();ctx.shadowColor='transparent';ctx.clip();
+  const imageWidth=w/frame.w,imageHeight=h/frame.h;
+  ctx.drawImage(image,-w/2-frame.x*imageWidth,-h/2-frame.y*imageHeight,imageWidth,imageHeight);
+  ctx.restore();
  });
 
  ctx.restore();
