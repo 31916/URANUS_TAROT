@@ -5,6 +5,14 @@ body{margin:0;font-family:Georgia,"Yu Mincho","Hiragino Mincho ProN",serif;color
 header,footer{padding:clamp(5px,1.4svh,16px) 6vw;color:#decaab;letter-spacing:.15em;background-color:#09222b85}
 header{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:.7em;background-color:#0c262e;border-bottom:1px solid #9bb8a838}
 .bottom-bar{position:sticky;bottom:0;z-index:11;background:#0c262e}
+/* Expanded credits and actions follow each other in document order. */
+body:has(footer details[open]) .bottom-bar{position:static}
+body:has(.reading-cards):has(footer details[open]){height:auto;grid-template-rows:auto minmax(55svh,1fr) auto auto}
+.language-link{color:#ebd6b2;font-size:.82rem;letter-spacing:normal;white-space:nowrap}
+header:has(.reading-nav:not([hidden])) .language-link{display:none}
+body:has(.summary-reading) header .language-link{display:inline}
+@media(max-width:450px){:lang(en) .room-name{font-size:.85rem;letter-spacing:normal}}
+.opening-result #room:has(#themes){visibility:hidden}
 footer{
   display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:baseline;gap:.5rem clamp(.4rem,1.5vw,1rem);
   background-color:#0c262e;
@@ -44,7 +52,7 @@ summary{cursor:pointer}
 }
 .reading-nav svg,.gesture-guide svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .reading-nav .compact-label{display:none}
-.reading-nav:not([hidden]) + .about-trigger{margin-inline-start:0}
+.reading-nav:not([hidden]) ~ .about-trigger{margin-inline-start:0}
 @media(max-width:650px){
   header:has(.reading-nav:not([hidden])){padding-inline:8px;gap:4px;letter-spacing:.03em}
   .reading-nav:not([hidden]){gap:0}
@@ -55,7 +63,7 @@ summary{cursor:pointer}
 @media(max-width:360px){
   header:has(.reading-nav:not([hidden])){gap:2px;padding-inline:4px}
   header:has(.reading-nav:not([hidden])) .room-name{font-size:.78rem;letter-spacing:0}
-  .reading-nav:not([hidden]) + .about-trigger{font-size:.75rem;letter-spacing:0}
+  .reading-nav:not([hidden]) ~ .about-trigger{font-size:.75rem;letter-spacing:0}
 }
 body{
   display:grid;
@@ -91,7 +99,8 @@ button{background:linear-gradient(135deg,#23444a,#122e36);border:1px solid #8da8
 button:hover:not(:disabled),button:focus-visible{outline:2px solid #f2d49c;outline-offset:3px}
 #themes button{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;font-size:clamp(.85rem,1.5vw,1.1rem);line-height:1.4;letter-spacing:.04em;margin:0;position:relative;box-shadow:0 16px 24px #02141ba8,inset 0 0 0 3px #102c34;border:1px solid #b8aa82;padding:clamp(4px,.8vw,10px) clamp(4px,.8vw,10px) clamp(8px,1.3svh,14px);transition:transform .35s,box-shadow .35s}
 #themes button:hover,#themes button:focus-visible{transform:translateY(-8px);box-shadow:0 23px 30px #041922}
-#themes img{display:block;flex:none;width:100%;height:auto;aspect-ratio:10/17;object-fit:contain;margin-bottom:12px;border:1px solid #a79972;filter:saturate(.88)}
+#themes button > img{display:block;width:100%;height:auto;aspect-ratio:10/17;object-fit:contain}
+#themes .art-window{display:block;flex:none;width:100%;height:auto;aspect-ratio:10/17;object-fit:contain;margin-bottom:12px;border:1px solid #a79972;filter:saturate(.88)}
 #themes .theme-name{margin-block:auto}
 @media(max-width:639px){
   #themes{grid-template-columns:repeat(6,minmax(0,1fr));max-width:27rem}
@@ -166,11 +175,14 @@ button:hover:not(:disabled),button:focus-visible{outline:2px solid #f2d49c;outli
   background-size:72px 72px,100% 100%,100% 100%;
   background-position:center;background-repeat:repeat,no-repeat,no-repeat;
 }
-.grid button,.slot.back,.printed-card,#themes img{box-shadow:var(--paper-edge),1px 3px 5px #06171966}
+.grid button,.slot.back,.printed-card,#themes .art-window{box-shadow:var(--paper-edge),1px 3px 5px #06171966}
 .flying{position:fixed;z-index:10;pointer-events:none;border-radius:4px;box-shadow:var(--paper-edge),2px 7px 10px #06171970}
 .printed-card{display:block;position:relative;width:100%;aspect-ratio:10/17;border-radius:3px;background:#e8dcc3}
 .printed-card > img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
-.printed-card.rev > img{transform:rotate(180deg)}
+.art-window{display:block;position:relative;width:100%;height:100%;overflow:hidden;border-radius:inherit}
+.art-window > img{position:absolute;display:block;max-width:none;max-height:none;margin:0}
+.printed-card.rev .art-window{transform:rotate(180deg)}
+.printed-card:has(.art-window)::after{content:none}
 .printed-card::after{
   background:var(--paper-grain) center/72px 72px;opacity:.68;
   box-shadow:inset 0 0 0 1px #f8efdc66;
@@ -257,7 +269,8 @@ html:has(.reading-actions h2){scroll-padding-bottom:calc(10rem + env(safe-area-i
 .x-share-button::before,.share-status{width:18px;height:19px}
 .x-share-button::before{content:"";background:url("x-logo.svg") center/contain no-repeat}
 .share-status:empty{background:currentColor;mask:url("copy.svg") center/contain no-repeat}
-.result-progress{display:none}
+.result-progress{display:block;width:min(12rem,60%);height:.3rem;margin:3rem auto;accent-color:#c7ad7f}
+.stage[aria-busy="true"] .result-actions{visibility:hidden}
 .x-share-status{grid-column:1/-1;color:#c4d5cd;font-size:.9rem;line-height:1.6}
 .x-share-status:empty{display:none}
 .share-status svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -323,6 +336,8 @@ html:has(.reading-actions h2){scroll-padding-bottom:calc(10rem + env(safe-area-i
 .stage > .summary-reading p + p{margin-top:1.05em}
 /* The displayed result and the clipboard use the same image at every width.
    Keep the text available for screen readers and as an encoding fallback. */
+#room .stage[aria-busy="true"] > .summary-reading,
+#room:has(.stage[aria-busy="true"]) > :is(h1,.hint),
 #room .stage:has(> .result-original:not([hidden])) > .summary-reading,
 #room:has(.result-original:not([hidden])) > :is(h1,.hint){
  position:absolute;inline-size:1px;block-size:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);
@@ -495,7 +510,7 @@ body:has(.reading-cards){
 
 @media(max-height:500px){
   #themes{padding-block:4px}
-  #themes img{margin-bottom:4px}
+  #themes .art-window{margin-bottom:4px}
   .spread-options{gap:8px}
   .spread-options button{padding:10px 14px}
   .spread-options svg{height:54px;margin-bottom:4px}

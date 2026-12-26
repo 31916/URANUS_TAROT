@@ -19,7 +19,7 @@ function loadScript(src){
    script.onload=resolve;
    script.onerror=()=>{
     script.remove();scripts.delete(src);
-    reject(new Error('鑑定文を読み込めませんでした。もう一度お試しください。'));
+    reject(new Error(local('鑑定文を読み込めませんでした。もう一度お試しください。','Could not load the reading. Please try again.')));
    };
    document.head.append(script);
   });
@@ -28,6 +28,7 @@ function loadScript(src){
  return scripts.get(src);
 }
 function loadReadings(selectedTheme=theme,selectedMode=mode){
+ if(english)return Promise.resolve();
  const files=[sources.readings];
  if(selectedTheme==='love'||selectedTheme==='work')files.push(sources[selectedTheme]);
  if(spreads[selectedMode].roles)files.push(sources.extended);
@@ -82,13 +83,13 @@ function button(label,action,cls=''){
 }
 function deckButton(index,select){
  const card=button('',select,'back');
- card.setAttribute('aria-label',(index+1)+'番の札');
+ card.setAttribute('aria-label',local((index+1)+'番の札','Card '+(index+1)));
  return card;
 }
-function readingActions(next,label='次の札を開く',actionClass='next-action'){
+function readingActions(next,label=local('次の札を開く','Reveal next card'),actionClass='next-action'){
  const row=document.createElement('fieldset');
  row.className='reading-actions';
- row.setAttribute('aria-label','鑑定の操作');
+ row.setAttribute('aria-label',local('鑑定の操作','Reading controls'));
  row.append(button(label,next,actionClass));
  bottomBar.prepend(row);
  return row;
@@ -122,7 +123,7 @@ function selectionControls(render,commit){
 function rotationGuide(){
  const guide=document.createElement('span');
  guide.className='gesture-guide';
- guide.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 13-4l3 2m0-5v5h-5M20 14a8 8 0 0 1-13 4l-3-2m0 5v-5h5"/></svg><span>1回タップで上下反転</span>';
+ guide.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 13-4l3 2m0-5v5h-5M20 14a8 8 0 0 1-13 4l-3-2m0 5v-5h5"/></svg><span>'+local('1回タップで上下反転','Tap once to rotate')+'</span>';
  return guide;
 }
 function wrapUnit(text){
@@ -200,38 +201,38 @@ function start(){
 function beginSpread(selected){
  mode=selected;count=spreads[mode].size;
  if(mode!=='fork'){shuffle();return;}
- const stage=screen('比べたい二つの道','名前は任意。空欄のままでも占える。');
+ const stage=screen(local('比べたい二つの道','Which paths are you considering?'),local('名前は任意。空欄のままでも占える。','You can name both choices or leave them blank.'));
  const form=document.createElement('form');form.className='choice-names';
- const inputs=['選択肢A','選択肢B'].map((label,i)=>{
+ const inputs=[local('選択肢A','Choice A'),local('選択肢B','Choice B')].map((label,i)=>{
   const field=document.createElement('label');field.textContent=label;
   const input=document.createElement('input');input.maxLength=30;input.value=choiceLabels[i];
-  input.placeholder=i?'例：県外に出る':'例：地元に残る';
+  input.placeholder=i?local('例：県外に出る','For example, move away'):local('例：地元に残る','For example, stay here');
   field.append(input);form.append(field);return input;
  });
- const hint=document.createElement('small');hint.textContent='入力した名前は鑑定結果と共有画像・リンクにも含まれます。';
- const submit=document.createElement('button');submit.textContent='札を混ぜる';form.append(hint,submit);
+ const hint=document.createElement('small');hint.textContent=local('入力した名前は鑑定結果と共有画像・リンクにも含まれます。','These names will appear in your reading, shared image and link.');
+ const submit=document.createElement('button');submit.textContent=local('札を混ぜる','Shuffle the deck');form.append(hint,submit);
  form.onsubmit=e=>{e.preventDefault();rememberStep();choiceLabels=inputs.map(input=>input.value.trim());shuffle();};
  stage.append(form);
 }
 function spread(){
- const s=screen(topic+'の占い方');
+ const s=screen(local(topic+'の占い方','Choose a spread for '+topic.toLowerCase()));
  s.classList.add('spread-options');
  for(const id of themes[theme].modes){
   const {name,title,detail,points}=spreads[id];
   const b=button('',()=>{rememberStep();beginSpread(id);});
   const lines={timeline:'M40 50H120',hexagram:'M80 14 119 71H41ZM80 90 41 33H119Z',fork:'M30 21 54 52 80 82 106 52 130 21',relation:'M32 62 80 30 128 62',celtic:'M28 52H99M62 17V88M140 13V88'};
   const cards=points.map(([x,y],i)=>'<g transform="translate('+x+' '+y+') rotate('+(id==='celtic'&&i===1?90:0)+')"><rect x="-8" y="-12" width="16" height="24" rx="2"/><path d="M0-5 3 0 0 5-3 0Z"/></g>').join('');
-  const countLabel=['celtic','fork'].includes(id)?'・'+spreads[id].size+'枚':'';
+  const countLabel=['celtic','fork'].includes(id)?local('・'+spreads[id].size+'枚',' · '+spreads[id].size+' cards'):'';
   b.innerHTML='<svg aria-hidden="true" viewBox="0 0 160 105"><path class="layout-line" d="'+lines[id]+'"/>'+cards+'</svg><span class="spread-name">'+name+countLabel+'</span><strong></strong><span class="spread-detail"></span>';
-  b.querySelector('strong').textContent=id==='timeline'&&theme==='love'?'恋の流れを知りたい':title;
+  b.querySelector('strong').textContent=id==='timeline'&&theme==='love'?local('恋の流れを知りたい','Where is this relationship heading?'):title;
   b.lastChild.textContent=detail;markPhrases(b.lastChild);
   b.setAttribute('aria-label',name);b.lastChild.id='spread-detail-'+id;
   b.setAttribute('aria-describedby',b.lastChild.id);s.append(b);
  }
 }
 function shuffle(savedPoses,initialAngle=0){
- const s=screen('札を時計回りに混ぜる','心に問いを浮かべながら、札を時計回りに混ぜてみて。');
- s.innerHTML='<div class="dial" tabindex="0" role="group" aria-label="カードのシャッフル" aria-description="右矢印キーでも混ぜられます"><div class="orbit"></div></div>';
+ const s=screen(local('札を時計回りに混ぜる','Shuffle clockwise'),local('心に問いを浮かべながら、札を時計回りに混ぜてみて。','Think of your question as you move the cards clockwise.'));
+ s.innerHTML='<div class="dial" tabindex="0" role="group" aria-label="'+local('カードのシャッフル','Shuffle the cards')+'" aria-description="'+local('右矢印キーでも混ぜられます','You can also shuffle with the right arrow key.')+'"><div class="orbit"></div></div>';
  const dial=s.firstChild, orbit=dial.firstChild;
  const cards=Array.from({length:22},()=>orbit.appendChild(document.createElement('i')));
  // Positions are fractions of the cloth; angles are degrees. Uneven overlaps
@@ -404,7 +405,7 @@ function shuffle(savedPoses,initialAngle=0){
   const at=a=>({x:.22*Math.cos(a)*area.height/area.width,y:.22*Math.sin(a)});
   stroke(at(keyAngle),at(keyAngle+.24),area);keyAngle+=.24;schedulePaint();
  };
- const done=button('シャッフル完了',async()=>{
+ const done=button(local('シャッフル完了','Finish shuffling'),async()=>{
    if(finished)return;
    rememberStep(()=>shuffle(poses,keyAngle));
    finished=true;
@@ -423,8 +424,8 @@ async function cut(dial,cards){
  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
  const identities=new Map(cards.map((card,i)=>[card,deck[i]]));
  const title=room.querySelector('h1'),hint=room.querySelector('.hint');
- title.textContent='山札をそろえる';
- hint.textContent='混ぜた二十二枚の札が、ひとつの山に集まってゆく。';
+ title.textContent=local('山札をそろえる','Gathering the cards');
+ hint.textContent=local('混ぜた二十二枚の札が、ひとつの山に集まってゆく。','The 22 cards come together in one stack.');
  markPhrases(hint);
  const ease='cubic-bezier(.42,0,.18,1)';
  const pitch=3;
@@ -439,7 +440,7 @@ async function cut(dial,cards){
  });
  if(!await finishMotion(gathering))return false;
  dial.classList.add('cutting');
- title.textContent='山札を切る';
+ title.textContent=local('山札を切る','Cutting the deck');
  hint.replaceChildren();
  const gap=Math.min(dial.clientWidth,dial.clientHeight)*.25;
  const orbit=dial.querySelector('.orbit');
@@ -506,7 +507,7 @@ async function choose(dial,pile,done){
  const table=dial.getBoundingClientRect();
  done.remove();
  const title=room.querySelector('h1');
- title.textContent='札を卓に広げる';
+ title.textContent=local('札を卓に広げる','Dealing the cards');
  room.querySelector('.hint').textContent=topic+'　／　'+spreads[mode].name;
  dial.inert=true;
  dial.classList.add('dealt');
@@ -530,7 +531,7 @@ async function choose(dial,pile,done){
  function render(){
   const takenCards=new Set(picks.filter(Boolean));
   const filled=takenCards.size,firstEmpty=picks.indexOf(null);
-  title.textContent='札を選んで並べる　'+filled+'／'+count;
+  title.textContent=local('札を選んで並べる　','Choose your cards · ')+filled+'/'+count;
   actions.disabled=controls.busy||filled!==count;
   slots.forEach((slot,i)=>{
    const pick=picks[i];
@@ -545,7 +546,7 @@ async function choose(dial,pile,done){
     const number=document.createElement('span');number.textContent=slot.textContent;slot.replaceChildren(number);
    }
    orientSlot(slot,pick);
-   slot.setAttribute('aria-label',(i+1)+'枚目'+(pick?'・'+(pick.reversed?'逆位置':'正位置'):'・空き'));
+   slot.setAttribute('aria-label',local((i+1)+'枚目','Slot '+(i+1))+' · '+(pick?(pick.reversed?local('逆位置','Reversed'):local('正位置','Upright')):local('空き','Empty')));
   });
   Array.from(grid.children).forEach((card,i)=>{
    const taken=takenCards.has(deck[i]);
@@ -776,7 +777,15 @@ function cardArtwork(id,forExport=false){
  cardArt.set(id,image);
  return image;
 }
-function printedCard(card,alt='伏せ札'){
+function frameArt(image,id){
+ const frame=document.createElement('span');
+ frame.className='art-window';
+ const {x,y,w,h}=cardFrame(id);
+ Object.assign(image.style,{left:(-100*x/w)+'%',top:(-100*y/h)+'%',width:100/w+'%',height:100/h+'%'});
+ frame.append(image);
+ return frame;
+}
+function printedCard(card,alt=local('伏せ札','Face-down card')){
  const face=document.createElement('span');
  face.className='printed-card';
  const image=card?cardArtwork(card.id):new Image();
@@ -786,7 +795,7 @@ function printedCard(card,alt='伏せ札'){
  }else{
   image.alt=alt;image.src='back.svg?v=13c236f696';
  }
- face.append(image);
+ face.append(card?frameArt(image,card.id):image);
  return face;
 }
 function readingPose(element){
@@ -854,7 +863,7 @@ function readingGallery(stage,cards,previousPositions){
 }
 function reveal(){
  const previousPositions=readingPositions();
- const s=screen((current+1)+'枚目　'+roleTitle(mode,current,choiceLabels),topic+'　／　'+(current+1)+' of '+picks.length);
+ const s=screen(local((current+1)+'枚目　','Card '+(current+1)+' · ')+roleTitle(mode,current,choiceLabels),topic+'　／　'+(current+1)+' of '+picks.length);
  const cards=picks.map(pick=>readCard(pick,topic));
  const {name,sign,keywords,meaning}=cards[current];
  const article=document.createElement('article');
@@ -863,24 +872,24 @@ function reveal(){
  article.innerHTML='<h2 id="reading-card-title">'+name+' <small>'+sign+'</small></h2>';
  const section=document.createElement('section');
  section.className='meaning';
- const quotedKeywords=keywords.split('・').map(word=>'「'+word+'」').join('');
- section.innerHTML='<h3>'+sign+'の意味</h3><p>重要ワード '+quotedKeywords+'</p><p>'+meaning+'</p>';
+ const quotedKeywords=english?keywords:keywords.split('・').map(word=>'「'+word+'」').join('');
+ section.innerHTML='<h3>'+local(sign+'の意味',sign+' meaning')+'</h3><p>'+local('重要ワード ','Keywords · ')+quotedKeywords+'</p><p>'+meaning+'</p>';
  article.append(section);
- const heading=document.createElement('h3');heading.textContent=topic+'についての読み';
- const text=document.createElement('p');text.textContent=spreads[mode].roles?
+ const heading=document.createElement('h3');heading.textContent=local(topic+'についての読み',roleTitle(mode,current,choiceLabels));
+ const text=document.createElement('p');text.textContent=english?englishPosition(cards,current,mode,theme,choiceLabels):spreads[mode].roles?
   extendedPosition(cards,current,mode,theme,choiceLabels):interpretPosition(cards,current,count);
  article.append(heading,text);
  markPhrases(article);s.append(article);
  const finishReading=()=>{rememberStep(reveal);summary();};
  if(mode==='timeline'&&current===picks.length-1&&picks.length<5){
   const q=document.createElement('h2');
-  q.textContent=current===2?'今、何が壁になっているのか、もう一枚に尋ねてみる？':'その壁を越える糸口も、もう一枚に尋ねてみる？';
+  q.textContent=current===2?local('今、何が壁になっているのか、もう一枚に尋ねてみる？','Draw another card to explore what stands in your way?'):local('その壁を越える糸口も、もう一枚に尋ねてみる？','Draw a fifth card to find a way forward?');
   markPhrases(q);
-  const actions=readingActions(drawExtra,(picks.length+1)+'枚目を引く','extra-action');
+  const actions=readingActions(drawExtra,local((picks.length+1)+'枚目を引く','Draw card '+(picks.length+1)),'extra-action');
   actions.prepend(q);
-  actions.append(button('占い結果へ',finishReading,'result-action'));
+  actions.append(button(local('占い結果へ','See my reading'),finishReading,'result-action'));
  }else if(current===picks.length-1){
-  readingActions(finishReading,'最終結果へ');
+  readingActions(finishReading,local('最終結果へ','See my reading'));
  }else{
   readingActions(()=>{rememberStep(reveal);current++;reveal();});
  }
@@ -890,11 +899,11 @@ function drawExtra(){
  rememberStep(reveal);
  const number=picks.length+1;
  const remaining=deck.filter(card=>!picks.includes(card));
- const stage=screen(number+'枚目のカード',positionName(number-1,count)+'　／　'+remaining.length+'枚から1枚');
+ const stage=screen(local(number+'枚目のカード','Card '+number),positionName(number-1,count)+'　／　'+local(remaining.length+'枚から1枚','Choose one of '+remaining.length));
  stage.classList.add('extra-draw');
  const board=makeBoard(1,number);
  const slot=board.firstElementChild;
- slot.setAttribute('aria-label',number+'枚目・空き');
+ slot.setAttribute('aria-label',local(number+'枚目・空き','Slot '+number+' · Empty'));
  const grid=document.createElement('div');grid.className='grid';
  let selected=null;
  const controls=selectionControls(render,()=>{
@@ -909,7 +918,7 @@ function drawExtra(){
   slot.textContent=selected&&!arriving?'':number;
   orientSlot(slot,pick);
   slot.disabled=controls.busy||!selected;
-  if(pick)slot.setAttribute('aria-label',(pick.reversed?'逆位置':'正位置')+'・タップで半回転');
+  if(pick)slot.setAttribute('aria-label',(pick.reversed?local('逆位置','Reversed'):local('正位置','Upright'))+local('・タップで半回転',' · Tap to rotate'));
   actions.disabled=controls.busy||!selected;
   for(const card of grid.children){
    const taken=selected?.card===card||transfers.has(card);
@@ -932,11 +941,13 @@ function drawExtra(){
  }
 }
 function summary(){
- const s=screen('総合鑑定',topic+'　／　'+(spreads[mode].roles?spreads[mode].name+'・'+count+'枚':picks.length+'枚引き'));
+ const subtitle=english ? (mode==='daily'?'Daily card':topic+' · '+spreads[mode].name+' · '+picks.length+' cards')
+  : topic+'　／　'+(spreads[mode].roles?spreads[mode].name+'・'+count+'枚':picks.length+'枚引き');
+ const s=screen(local('総合鑑定','Your reading'),subtitle);
  const cards=picks.map(pick=>readCard(pick,topic));
- const sections=spreads[mode].roles?extendedSummary(cards,mode,theme,choiceLabels):synthesizeReading(cards,count,topic);
+ const sections=english?englishSummary(cards,mode,theme,choiceLabels):spreads[mode].roles?extendedSummary(cards,mode,theme,choiceLabels):synthesizeReading(cards,count,topic);
  const labels=cards.map(cardLabel);
- const labelPattern=new RegExp('((?:'+labels.join('|')+')[、。！？]*)','u');
+ const labelPattern=new RegExp('((?:'+labels.map(label=>label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')[、。！？]*)','u');
  const a=document.createElement('article');a.className='summary-reading';
  for(const [heading,body] of sections){
   const section=document.createElement('section');
@@ -956,6 +967,8 @@ function summary(){
 // A result travels in the URL so it can be reopened without a server or another draw.
 function setResultAddress(key){
  const url=new URL(location.href);
+ const switcher=document.querySelector('.language-link');
+ if(switcher)switcher.href=(english?'./':'english.html')+(key?'?r='+encodeURIComponent(key):'');
  if(key){
   url.searchParams.set('r',key);
   if(url.hash==='#themes')url.hash='';
@@ -972,15 +985,15 @@ async function openFromAddress(){
  if(key===null){start();return;}
  const reading=parseResultKey(key);
  if(!reading){
-  const stage=screen('鑑定結果を開けませんでした','共有リンクが途中で切れていないかご確認ください。');
-  stage.append(button('新しく占う',start));return;
+  const stage=screen(local('鑑定結果を開けませんでした','This reading could not be opened'),local('共有リンクが途中で切れていないかご確認ください。','Check that the shared link is complete.'));
+  stage.append(button(local('新しく占う','Start a reading'),start));return;
  }
- const stage=screen('総合鑑定','鑑定結果を読み込んでいます。');
+ const stage=screen(local('総合鑑定','Your reading'),local('鑑定結果を読み込んでいます。','Loading your reading…'));
  const scene=pageMotion.signal;
  try{await loadReadings(reading.theme,reading.mode);}catch(error){
   if(!scene.aborted){
    room.querySelector('.hint').textContent=error.message;
-   stage.append(button('もう一度読み込む',openFromAddress));
+   stage.append(button(local('もう一度読み込む','Try again'),openFromAddress));
   }
   return;
  }
@@ -991,6 +1004,9 @@ async function openFromAddress(){
  summary();
 }
 for(const choice of room.querySelectorAll('#themes button')){
+ const image=choice.querySelector('img');
+ const art=frameArt(image,Number(image.getAttribute('src').match(/cards\/(\d+)/)[1]));
+ choice.prepend(art);
  choice.disabled=false;
  choice.onclick=()=>{
   rememberStep();theme=choice.dataset.theme;topic=themes[theme].name;
@@ -1012,29 +1028,29 @@ function addShareControls(stage,cards,sections,key){
 
  const preview=new Image();
  preview.className='result-preview';
- preview.alt='選んだカードの配置と向き、総合鑑定の全文';
+ preview.alt=local('選んだカードの配置と向き、総合鑑定の全文','Your spread, card orientations and full reading');
  const original=document.createElement('a');
  original.className='result-original';original.id='result-image';original.hidden=true;
  const enlarged=location.hash==='#result-image';
  original.classList.toggle('enlarged',enlarged);
  original.href='?r='+encodeURIComponent(key)+(enlarged?'':'#result-image');
  if(!enlarged){original.target='_blank';original.rel='noopener';}
- original.setAttribute('aria-label',enlarged?'総合鑑定の先頭へ':'共有画像を別のタブで拡大');
+ original.setAttribute('aria-label',enlarged?local('総合鑑定の先頭へ','Back to the reading'):local('共有画像を別のタブで拡大','Open the full-size reading in a new tab'));
  original.append(preview);
 
  let png;
- const share=button('画像をコピー',async()=>{
+ const share=button(local('画像をコピー','Copy image'),async()=>{
   if(!navigator.clipboard?.write||!window.ClipboardItem){
-   showStatus(false,'クリップボード非対応');
+   showStatus(false,local('クリップボード非対応','Clipboard unavailable'));
    return;
   }
   status.replaceChildren();
   share.disabled=true;
   try{
    await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
-   showStatus(true,'コピー完了');
+   showStatus(true,local('コピー完了','Image copied'));
   }catch{
-   showStatus(false,'コピー失敗');
+   showStatus(false,local('コピー失敗','Copy failed'));
   }finally{
    share.disabled=false;
   }
@@ -1043,37 +1059,37 @@ function addShareControls(stage,cards,sections,key){
  share.prepend(status);
  const xStatus=document.createElement('span');
  xStatus.className='x-share-status';xStatus.setAttribute('role','status');
- const resultUrl=new URL('/URANUS_TAROT/', 'https://31916.ch');
+ const resultUrl=new URL(english?'/URANUS_TAROT/english':'/URANUS_TAROT/', 'https://31916.ch');
  resultUrl.searchParams.set('r',key);
  resultUrl.searchParams.set('share','1');
  const imageUrl=new URL('preview/'+key+'.jpg',resultUrl);
- const xShare=button('Xで共有',async()=>{
+ const xShare=button(local('Xで共有','Share on X'),async()=>{
   xShare.disabled=true;
-  xStatus.textContent='Xのプレビュー画像を準備しています。';
+  xStatus.textContent=local('Xのプレビュー画像を準備しています。','Preparing your image for X…');
   try{
    const jpeg=await makeResultImage(cards,sections,true,mode);
    const image=await saveShareImage(imageUrl,jpeg,scene,seconds=>{
-    xStatus.textContent='画像の準備を待っています。約'+seconds+'秒後に自動で再確認します。';
+    xStatus.textContent=local('画像の準備を待っています。約'+seconds+'秒後に自動で再確認します。','Retrying in '+seconds+' seconds…');
    });
    scene.throwIfAborted();
    resultUrl.searchParams.set('img',image);
    const intent=new URL('https://x.com/intent/tweet');
    const spreadName=mode==='hexagram'?'7枚スプレッド（ヘキサグラム）':spreads[mode].name;
-   intent.searchParams.set('text',`「天王星の占い室」で、${topic}を${spreadName}で占いました。\n${resultUrl.href}`);
+   intent.searchParams.set('text',english?`${mode==='daily'?'I drew my daily card':'My '+spreads[mode].name.toLowerCase()+' reading for '+topic.toLowerCase()} at Uranus Tarot.\n${resultUrl.href}`:`「天王星の占い室」で、${topic}を${spreadName}で占いました。\n${resultUrl.href}`);
    xStatus.textContent='';
    location.assign(intent.href);
   }catch(error){
-   if(!scene.aborted)xStatus.textContent=error.message==='SHARE_CAPACITY'?'共有画像の保存先が満杯です。画像をコピーできます。':'この鑑定の共有画像を保存できませんでした。';
+   if(!scene.aborted)xStatus.textContent=error.message==='SHARE_CAPACITY'?local('共有画像の保存先が満杯です。画像をコピーできます。','Share storage is full. You can still copy the image.'):local('この鑑定の共有画像を保存できませんでした。','Could not save the share image.');
   }finally{
    xShare.disabled=false;
   }
  },'x-share-button');
  const actions=document.createElement('div');
  actions.className='result-actions';
- actions.append(button('もう一度占う',start,'restart-button'),xShare,share,xStatus);
+ actions.append(button(local('もう一度占う','Read again'),start,'restart-button'),xShare,share,xStatus);
  share.disabled=true;xShare.disabled=true;
  const progress=document.createElement('progress');
- progress.className='result-progress';progress.setAttribute('aria-label','鑑定画像を作成中');
+ progress.className='result-progress';progress.setAttribute('aria-label',local('鑑定画像を作成中','Preparing the reading image'));
  stage.setAttribute('aria-busy','true');
  stage.append(progress,original,actions);
  const scene=pageMotion.signal;
@@ -1103,7 +1119,7 @@ function addShareControls(stage,cards,sections,key){
   original.hidden=false;
   share.disabled=false;xShare.disabled=false;
  }
- function failed(){if(!scene.aborted)showStatus(false,'共有画像の作成失敗');}
+ function failed(){if(!scene.aborted)showStatus(false,local('共有画像の作成失敗','Could not create the image'));}
  loadScript(sources.image).then(async()=>{
   if(scene.aborted)return;
   await render();

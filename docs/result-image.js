@@ -3,6 +3,19 @@ const wordSegmenter=Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'word'})
 
 function imageTextLines(ctx,text,width){
  if(!text)return [];
+ if(english && /\s/.test(text)){
+  const lines=[];let line='';
+  for(const word of text.split(/\s+/)){
+   const next=line?line+' '+word:word;
+   if(line&&ctx.measureText(next).width>width){lines.push(line);line='';}
+   if(ctx.measureText(word).width>width){
+    const parts=imageTextLines(ctx,word,width);
+    lines.push(...parts.slice(0,-1));line=parts.at(-1);
+   }else line=line?line+' '+word:word;
+  }
+  if(line)lines.push(line);
+  return lines;
+ }
  if(ctx.measureText(text).width<=width)return [text];
  const letters=Array.from(text),lines=[];
  const opening='「『（【〈《',closing='、。，．？！：；」』）】〉》ぁぃぅぇぉっゃゅょァィゥェォッャュョー';
@@ -76,21 +89,29 @@ async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
  const cardTop=wide?0:190;
  const artHeight=Math.ceil(cardTop+cardAreaHeight+(wide?0:40));
 
- // The type is fixed for each format; measure the copy before sizing the page.
- const size=wide?46:Math.round(Math.min(54,Math.max(45,displayWidth*.1))),padding=wide?32:42,paragraphGap=columns?20:28;
- const headingHeight=Math.ceil(size*1.9),lineHeight=Math.ceil(size*(columns?1.4:1.65));
+ // Fit complete short readings to the fixed X image; full-size reading images grow with the copy.
+ let size=wide?46:Math.round(Math.min(54,Math.max(45,displayWidth*.1)));
+ const padding=wide?32:42,paragraphGap=columns?20:28;
  const visibleSections=wide&&cards.length>3?sections.slice(0,1):sections;
- const blocks=visibleSections.map(([label,copy],i)=>{
-  const left=columns?columns[i]:panelLeft;
-  const measure=(columns?columns[i+1]-left:panelWidth)-2*margin;
-  ctx.font=heading.font(size);
-  const titles=imageTextLines(ctx,label,measure);
-  ctx.font=body.font(size);
-  const paragraphs=copy.map(p=>p.split('\n').flatMap(line=>imageTextLines(ctx,line,measure)));
-  const lines=paragraphs.reduce((n,p)=>n+p.length,0);
-  const height=padding*2+titles.length*headingHeight+lines*lineHeight+(paragraphs.length-1)*paragraphGap;
-  return {titles,paragraphs,height,left,measure};
- });
+ let headingHeight,lineHeight,blocks;
+ for(;;){
+  headingHeight=Math.ceil(size*1.9);lineHeight=Math.ceil(size*(columns?1.4:1.65));
+  blocks=visibleSections.map(([label,copy],i)=>{
+   const left=columns?columns[i]:panelLeft;
+   const measure=(columns?columns[i+1]-left:panelWidth)-2*margin;
+   ctx.font=heading.font(size);
+   const titles=imageTextLines(ctx,label,measure);
+   ctx.font=body.font(size);
+   const paragraphs=copy.map(p=>p.split('\n').flatMap(line=>imageTextLines(ctx,line,measure)));
+   const lines=paragraphs.reduce((n,p)=>n+p.length,0);
+   const height=padding*2+titles.length*headingHeight+lines*lineHeight+(paragraphs.length-1)*paragraphGap;
+   return {titles,paragraphs,height,left,measure};
+  });
+  if(!wide)break;
+  const tallest=columns?Math.max(...blocks.map((block,i)=>block.height+(i===0?280:0))):blocks.reduce((n,b)=>n+b.height,0);
+  if(tallest<=1112||size<=16)break;
+  size-=2;
+ }
  const textHeight=blocks.reduce((n,b)=>n+b.height,0);
  const contentTop=172;
  const height=wide?1200:sideBySide?contentTop+Math.max(textHeight,cardAreaHeight*(panelLeft-80)/artWidth+64)+36:artHeight+textHeight+36;
@@ -114,11 +135,11 @@ async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
   ctx.translate(artPanelWidth/2,artPanelTop+artPanelHeight/2);ctx.scale(scale,scale);ctx.translate(-width/2,-artHeight/2);
  }else{
   ctx.fillStyle=body.color;ctx.font='500 60px '+family;
-  ctx.fillText('総合鑑定',margin,35);
+  ctx.fillText(local('総合鑑定','Your reading'),margin,35);
   ctx.fillStyle=muted;ctx.font='32px '+family;
   ctx.fillText(subtitle,margin,123);
   ctx.textAlign='right';ctx.font='26px '+family;ctx.fillStyle=heading.color;
-  ctx.fillText('天王星の占い室',pageWidth-margin,52);ctx.textAlign='left';
+  ctx.fillText(local('天王星の占い室','Uranus Tarot'),pageWidth-margin,52);ctx.textAlign='left';
   if(sideBySide){
    const scale=(panelLeft-80)/artWidth;
    ctx.translate(panelLeft/2,contentTop+32);ctx.scale(scale,scale);ctx.translate(-width/2,-cardTop);
@@ -133,17 +154,18 @@ async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
   const [col,row]=shape?shape.points[i]:positions[i];
   const x=width/2+(shape?(col-shape.width/2)*cardWidth:(col-1)*columnWidth);
   const centerY=cardTop+(shape?row*cardWidth:row*stepY+cardHeight/2);
-  const image=images[i],scale=Math.min(cardWidth/image.naturalWidth,cardHeight/image.naturalHeight);
-  const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
+  const image=images[i],frame=cardFrame(card.id);
+  const sw=image.naturalWidth*frame.w,sh=image.naturalHeight*frame.h;
+  const scale=Math.min(cardWidth/sw,cardHeight/sh);
+  const w=sw*scale,h=sh*scale,radius=w*.022;
   ctx.save();ctx.translate(x,centerY);
   if(mode==='celtic'&&i===1)ctx.rotate(Math.PI/2);
   if(card.reversed)ctx.rotate(Math.PI);
-  ctx.shadowColor='#04161d';ctx.shadowBlur=10;ctx.shadowOffsetY=3;
-  ctx.fillStyle='#e2ceaa';
-  if(mode==='celtic')ctx.fillRect(-cardWidth/2,-cardHeight/2,cardWidth,cardHeight);
-  else ctx.fillRect(-w/2-1,-h/2-1,w+2,h+2);
-  ctx.shadowColor='transparent';
-  ctx.drawImage(image,-w/2,-h/2,w,h);ctx.restore();
+  ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,radius);
+  ctx.shadowColor='#04161d';ctx.shadowBlur=8;ctx.shadowOffsetY=3;
+  ctx.fillStyle='#e2ceaa';ctx.fill();ctx.shadowColor='transparent';ctx.clip();
+  ctx.drawImage(image,frame.x*image.naturalWidth,frame.y*image.naturalHeight,sw,sh,-w/2,-h/2,w,h);
+  ctx.restore();
  });
 
  ctx.restore();

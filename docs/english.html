@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free tarot readings | Uranus Tarot</title>
+<meta name="description" content="Choose your own cards from the 22 Major Arcana. Free readings for love, work, relationships and life choices, with no registration.">
+<link rel="canonical" href="https://31916.ch/URANUS_TAROT/english">
+<link rel="alternate" hreflang="en" href="https://31916.ch/URANUS_TAROT/english">
+<link rel="alternate" hreflang="ja" href="https://31916.ch/URANUS_TAROT/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Free tarot readings | Uranus Tarot">
+<meta property="og:description" content="Draw your own Major Arcana spread, from a daily card to a Celtic Cross.">
+<meta property="og:url" content="https://31916.ch/URANUS_TAROT/english">
+<meta property="og:image" content="https://31916.ch/URANUS_TAROT/link-preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Uranus Tarot emblem with The Star and The Sun">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://31916.ch/URANUS_TAROT/link-preview.jpg">
+<meta name="twitter:image:alt" content="Uranus Tarot emblem with The Star and The Sun">
+<link rel="icon" type="image/svg+xml" href="uranus.svg?v=cc8dc8be0d">
+<script>
+if(new URLSearchParams(location.search).has('r'))document.documentElement.classList.add('opening-result');
+</script>
+<link rel="stylesheet" href="style.css?v=fb8568b42ed652e0">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Uranus Tarot",
+  "url": "https://31916.ch/URANUS_TAROT/english",
+  "description": "Free personal tarot readings using the 22 Major Arcana.",
+  "applicationCategory": "EntertainmentApplication",
+  "browserRequirements": "JavaScript",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "author": {"@type": "Person", "name": "31916"},
+  "image": "https://31916.ch/URANUS_TAROT/link-preview.jpg"
+}
+</script>
+<script defer src="spreads.js?v=ed6f90d8af4d5b50"></script>
+<script defer src="english.js?v=4cfce0751066ab40"></script>
+<script defer src="app.js?v=b790236486afef33" data-image="result-image.js?v=4b1cb1ee6f69483d"></script>
+</head>
+<body>
+<header>
+  <img src="uranus.svg?v=cc8dc8be0d" alt="" width="32" height="32"><span class="room-name">Uranus Tarot</span>
+  <nav class="reading-nav" aria-label="Reading navigation" hidden>
+    <button type="button" id="previous-step" title="Previous step" aria-label="Previous step"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M4 12h17"/></svg><span class="wide-label">Previous step</span><span class="compact-label">Back</span></button>
+    <button type="button" id="first-step" title="Start over" aria-label="Start over"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 11 10-8 10 8M5 9v12h5v-7h4v7h5V9"/></svg><span class="wide-label">Start over</span><span class="compact-label">Home</span></button>
+  </nav>
+  <a class="language-link" href="./" lang="ja" hreflang="ja">日本語</a>
+  <button type="button" class="about-trigger" aria-haspopup="dialog" aria-controls="about-tarot">About tarot</button>
+</header>
+<main id="room">
+  <h1 tabindex="-1">Draw your own tarot reading</h1>
+  <div id="themes" class="choices" tabindex="-1">
+    <button type="button" data-theme="work" disabled><img loading="lazy" src="cards/9-192.webp" srcset="cards/9-192.webp 192w, cards/9-320.webp 320w, cards/9-352.webp 352w, cards/9.webp 480w" sizes="auto, (max-width:639px) 30vw, 190px" width="480" height="821" alt=""><span class="theme-name">Work &amp; study</span></button>
+    <button type="button" data-theme="love" disabled><img loading="lazy" src="cards/6-192.webp" srcset="cards/6-192.webp 192w, cards/6-320.webp 320w, cards/6-352.webp 352w, cards/6.webp 480w" sizes="auto, (max-width:639px) 30vw, 190px" width="480" height="821" alt=""><span class="theme-name">Love</span></button>
+    <button type="button" data-theme="social" disabled><img loading="lazy" src="cards/14-192.webp" srcset="cards/14-192.webp 192w, cards/14-320.webp 320w, cards/14-352.webp 352w, cards/14.webp 480w" sizes="auto, (max-width:639px) 30vw, 190px" width="480" height="821" alt=""><span class="theme-name">Relationships</span></button>
+    <button type="button" data-theme="path" aria-label="Life choices" disabled><img loading="lazy" src="cards/7-192.webp" srcset="cards/7-192.webp 192w, cards/7-320.webp 320w, cards/7-352.webp 352w, cards/7.webp 480w" sizes="auto, (max-width:639px) 30vw, 190px" width="480" height="821" alt=""><span class="theme-name">Life choices</span></button>
+    <button type="button" data-theme="daily" disabled><img loading="lazy" src="cards/17-192.webp" srcset="cards/17-192.webp 192w, cards/17-320.webp 320w, cards/17-352.webp 352w, cards/17.webp 480w" sizes="auto, (max-width:639px) 30vw, 190px" width="480" height="821" alt=""><span class="theme-name">Daily card</span></button>
+  </div>
+  <noscript><p>Enable JavaScript to shuffle and read the cards.</p></noscript>
+  <details class="tarot-guide">
+    <summary>How to read the cards</summary>
+    <h2>Which spread should I choose?</h2><p>A daily card offers one practical focus. A three-card timeline follows a question through the past, present and near future. For love, the seven-card hexagram also explores your feelings and the other person’s perspective.</p>
+    <h2>What if I am comparing two paths?</h2><p>Choose Life choices to name your alternatives. See what each could involve at first and further along. For a wider view of a situation, the ten-card Celtic Cross considers your aims, circumstances and possible direction.</p>
+    <h2>How do I draw?</h2><p>Move clockwise over the deck, finish shuffling and pick your cards. Each starts upright or reversed at random. Tap a selected card to turn it, then reveal the spread one card at a time. In a work or love timeline you can draw extra cards for an obstacle and a way forward.</p>
+    <p><a href="#themes">Choose a theme</a></p>
+  </details>
+</main>
+<dialog id="about-tarot" aria-labelledby="intro-title">
+  <article class="reading-intro" aria-labelledby="intro-title">
+    <div class="intro-bar">
+      <h1 id="intro-title" tabindex="-1" autofocus>About tarot</h1>
+      <form method="dialog"><button type="submit" class="intro-close">Close</button></form>
+    </div>
+    <div class="intro-copy">
+      <h2>Welcome to Uranus Tarot.</h2>
+      <p>Take from a reading what rings true for you. Read the pictures alongside your own circumstances and feelings.</p>
+      <p>The same card can mean something different on another day. Use it to reflect, notice a possibility and choose your own next step.</p>
+      <hr><p>For more about the Major Arcana, see <a href="https://tarotfun.jp/major-arcana-all/" target="_blank" rel="noopener noreferrer">Tarot Fun’s guide (in Japanese)</a>.</p>
+    </div>
+  </article>
+</dialog>
+<div class="bottom-bar"></div>
+<footer>
+  <details><summary>Card credits</summary><p>1910 Rider–Waite–Smith deck. Illustrated by Pamela Colman Smith and conceived by Arthur Edward Waite. These <a href="https://github.com/yunruse/tarot/tree/develop/cards/color1910">historical colour scans</a> were resized for the web. <a href="https://commons.wikimedia.org/wiki/File:RWS_Tarot_1910_-_00_The_Fool.png">Rights information</a>.</p><p>Our interpretations draw on Smith’s illustrations and Waite’s <a href="https://sacred-texts.com/tarot/pkt/index.htm">The Pictorial Key to the Tarot</a>.</p></details>
+  <span class="creator-credit">By 31916</span>
+  <a class="privacy-policy-link" href="/privacy/">Privacy policy</a>
+</footer>
+<script async src="/js/site-services.js?v=20261215-cms-domain"></script>
+</body></html>

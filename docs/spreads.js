@@ -1,4 +1,21 @@
 'use strict';
+const english=typeof document!=='undefined' && document.documentElement?.lang==='en';
+function local(ja,en){return english?en:ja;}
+
+// Insets measured to the printed border, in pixels of each 480px-wide scan.
+// A narrow paper margin is kept outside the ink, including the card title.
+const scanInsets=[
+ [805,16,15,22,34],[832,10,0,19,41],[825,8,13,18,38],[821,9,13,16,37],
+ [825,15,18,12,31],[827,9,15,17,33],[821,15,5,13,36],[829,10,15,17,36],
+ [827,10,8,22,26],[821,14,11,13,32],[835,10,12,13,36],[827,9,10,14,32],
+ [844,5,14,12,24],[829,7,13,20,33],[833,6,11,14,41],[846,9,5,11,42],
+ [831,3,13,19,40],[827,6,4,14,44],[829,13,8,17,34],[827,8,13,17,40],
+ [827,9,7,14,29],[829,11,9,13,36]
+];
+function cardFrame(id){
+ const [height,left,top,right,bottom]=scanInsets[id];
+ return {x:left/480,y:top/height,w:(480-left-right)/480,h:(height-top-bottom)/height};
+}
 
 const spreads = {
  timeline: {name:'3枚スプレッド', size:3, title:'これまでと、これからを知りたい', detail:'過去・現在・近い未来をたどり、次の一歩を読む。', points:[[40,50],[80,50],[120,50]]},
@@ -28,10 +45,11 @@ function modeForDraw(theme,n){
  if(!Object.hasOwn(themes,theme))return null;
  return themes[theme].modes.find(mode=>spreads[mode].size===n || (mode==='timeline' && [4,5].includes(n)))||null;
 }
-function choiceTitle(labels,i){return labels[i] || (i===0?'選択肢A':'選択肢B');}
+function choiceTitle(labels,i){return labels[i] || (i===0?local('選択肢A','Choice A'):local('選択肢B','Choice B'));}
 function roleTitle(mode,index,labels){
  if(mode==='fork' && index>0){
   const name=choiceTitle(labels,index<3?0:1);
+  if(english)return name+(index%2?' — first steps':' — further ahead');
   return '「'+name+'」'+(index%2?'を選んだ直後':'の少し先');
  }
  return spreads[mode].roles?.[index] ?? positionName(index,spreads[mode].size);
