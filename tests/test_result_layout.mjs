@@ -76,14 +76,17 @@ test('the crossing card, staff and hexagram keep their reveal positions at every
  }
 });
 
-test('desktop sections below the spread align with the opening paragraph',async()=>{
+test('desktop sections below the spread reclaim the card column and keep paragraph order',async()=>{
  const render=exporter();
- const sections=[['A',['Opening']],['B',Array(22).fill('Continuation')],['C',['Ending']]];
+ const sections=[['A',['Opening']],['B',Array.from({length:22},(_,i)=>'Line '+i)],['C',['Ending']]];
  const {cards,lines}=await render('celtic',10,sections,false,1366);
  const bottom=Math.max(...cards.map(c=>c.y+c.h/2));
  const find=text=>lines.find(line=>line.text===text);
  assert.ok(find('A').y<bottom&&find('B').y>bottom);
  assert.ok(find('B').x<find('Opening').x);
- assert.equal(find('Opening').x,find('Continuation').x);
- assert.equal(find('Ending').x,find('Continuation').x);
+ assert.equal(find('B').x,find('Line 0').x);
+ assert.ok(find('Line 21').x>find('Line 0').x);
+ assert.equal(find('Line 11').y,find('Line 0').y);
+ assert.ok(find('C').y>find('Line 21').y);
+ assert.equal(find('Ending').x,find('B').x);
 });

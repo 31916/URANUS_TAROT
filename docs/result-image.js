@@ -140,14 +140,28 @@ async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
    blocks.push({...block,x:copyX,y});y+=block.height+sectionGap;
   }
   contentEnd=start+heroHeight;
-  // Use the spread column for section headings, so all body text shares one left edge.
   for(const [label,copy] of visible.slice(count)){
-   const block=measure([label,copy],copyWidth);
+   const columns=inner>=850&&copy.length>=2;
+   const measureWidth=columns?(inner-gap)/2:Math.min(inner,size*47);
+   const block=measure([label,copy],measureWidth);
    ctx.font=font(headSize,heading.fontWeight);
-   block.titles=imageTextLines(ctx,label,artWidth);
-   const y=contentEnd+sectionGap;
-   blocks.push({...block,x:inset,y,bodyX:copyX,bodyY:y,ruleY:y-sectionGap/2});
-   contentEnd=y+Math.max(block.titles.length*headLeading,block.bodyHeight);
+   const titles=imageTextLines(ctx,label,inner);
+   const y=contentEnd+sectionGap,bodyY=y+titles.length*headLeading+6;
+   const first={...block,titles,x:inset,y,bodyY,ruleY:y-sectionGap/2};
+   blocks.push(first);
+   contentEnd=bodyY+block.bodyHeight;
+   if(columns){
+    // Break at a paragraph boundary. Read down the left column, then the right.
+    let leftHeight=0,bestHeight=Infinity,cut=1;
+    for(let i=0;i<block.paragraphs.length-1;i++){
+     leftHeight+=block.paragraphs[i].length*leading+(i?paraGap:0);
+     const tallest=Math.max(leftHeight,block.bodyHeight-leftHeight-paraGap);
+     if(tallest<bestHeight){bestHeight=tallest;cut=i+1;}
+    }
+    first.paragraphs=block.paragraphs.slice(0,cut);
+    blocks.push({titles:[],paragraphs:block.paragraphs.slice(cut),x:inset+measureWidth+gap,y:bodyY,bodyY});
+    contentEnd=bodyY+bestHeight;
+   }
   }
  }else{
   contentEnd=start+artHeight;
@@ -197,7 +211,7 @@ async function makeResultImage(cards,sections,wide=false,mode,displayWidth=393){
   y=block.bodyY??(y+6);
   ctx.font=font(size);ctx.fillStyle=body.color;
   for(const paragraph of block.paragraphs){
-   for(const line of paragraph){ctx.fillText(line,block.bodyX??block.x,y);y+=leading;}
+   for(const line of paragraph){ctx.fillText(line,block.x,y);y+=leading;}
    y+=paraGap;
   }
  }
