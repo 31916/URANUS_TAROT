@@ -310,7 +310,7 @@ function presentResult(stage,cards,sections,key,progress){
    resultUrl.searchParams.set('img',image);
    const intent=new URL('https://x.com/intent/tweet');
    const spreadName=mode==='hexagram'?'7枚スプレッド（ヘキサグラム）':spreads[mode].name;
-   intent.searchParams.set('text',english?`${mode==='daily'?'I drew my daily card':'My '+spreads[mode].name.toLowerCase()+' reading for '+topic.toLowerCase()} at Uranus Tarot.\n${resultUrl.href}`:`「天王星の占い室」で、${topic}を${spreadName}で占いました。\n${resultUrl.href}`);
+   intent.searchParams.set('text',english?`${mode==='daily'?'I drew my daily card':'My '+spreads[mode].name.toLowerCase()+' reading for '+topic.toLowerCase()} at Uranus Tarot.\n${resultUrl.href}`:`「天王星の占い室」で、${topic}を${spreadName}でタロット占いました。\n${resultUrl.href}`);
    xStatus.textContent='';
    location.assign(intent.href);
   }catch(error){
