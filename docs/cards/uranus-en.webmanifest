@@ -2,7 +2,6 @@
   "lang": "en",
   "name": "Uranus Tarot",
   "short_name": "Uranus Tarot",
-  "id": "../english",
   "start_url": "../english",
   "scope": "../",
   "display": "standalone",
