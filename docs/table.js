@@ -1,4 +1,6 @@
 'use strict';
+// An already-open entry page may still use the app script from before sound support.
+const tableSounds=typeof cardSounds==='undefined'?null:cardSounds;
 
 async function finishMotion(animations){
  const signal=pageMotion.signal;
@@ -84,7 +86,7 @@ function shuffle(savedPoses,initialAngle=0){
  function paint(){
   frame=0;
   if(dirty.size&&contact.size&&performance.now()>=nextBrush){
-   cardSounds.play('brush');
+   tableSounds?.play('brush');
    nextBrush=performance.now()+800;
   }
   for(const i of dirty)draw(i);
@@ -313,11 +315,11 @@ async function cut(dial,cards){
   }
   frames.push({offset:1,transform:pose(0,50-base*3),zIndex:30+base});
   animations.push(packet.animate(frames,{duration,fill:'both'}));
-  if(duration>1)landings.push(setTimeout(()=>cardSounds.play('stack'),(leave+.17)*duration));
+  if(duration>1)landings.push(setTimeout(()=>tableSounds?.play('stack'),(leave+.17)*duration));
  });
  try{
   if(!await finishMotion(animations))return null;
-  if(duration===1)cardSounds.play('stack');
+  if(duration===1)tableSounds?.play('stack');
   return stack;
  }finally{landings.forEach(clearTimeout);}
 }
