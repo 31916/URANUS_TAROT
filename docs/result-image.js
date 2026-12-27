@@ -256,6 +256,23 @@ async function makeResultImage(cards,sections,wide,mode,width){
  return encodeResult(canvas,wide?'image/jpeg':'image/png');
 }
 
+function xShareCaption(theme,mode){
+ if(!english){
+  const name=mode==='hexagram'?'7枚スプレッド（ヘキサグラム）':spreads[mode].name;
+  return `「天王星の占い室」で、${themes[theme].name}を${name}でタロット占いました。`;
+ }
+ if(mode==='daily')return 'I drew a single tarot card at Uranus Tarot for guidance on the day ahead.';
+ const spread={
+  timeline:'a three-card spread', hexagram:'the seven-card Hexagram spread',
+  relation:'the Relationship spread', fork:'the Two Paths spread', celtic:'the Celtic Cross spread'
+ }[mode];
+ const focus={
+  love:'explore my love life', work:'reflect on my work and studies',
+  social:'better understand a connection in my life', path:'think through a decision'
+ }[theme];
+ return `At Uranus Tarot, I used ${spread} to ${focus}.`;
+}
+
 function presentResult(stage,cards,sections,key,progress){
  const status=document.createElement('span');
  status.className='share-status';status.setAttribute('role','status');
@@ -309,8 +326,7 @@ function presentResult(stage,cards,sections,key,progress){
    scene.throwIfAborted();
    resultUrl.searchParams.set('img',image);
    const intent=new URL('https://x.com/intent/tweet');
-   const spreadName=mode==='hexagram'?'7枚スプレッド（ヘキサグラム）':spreads[mode].name;
-   intent.searchParams.set('text',english?`${mode==='daily'?'I drew my daily card':'My '+spreads[mode].name.toLowerCase()+' reading for '+topic.toLowerCase()} at Uranus Tarot.\n${resultUrl.href}`:`「天王星の占い室」で、${topic}を${spreadName}でタロット占いました。\n${resultUrl.href}`);
+   intent.searchParams.set('text',xShareCaption(theme,mode)+'\n'+resultUrl.href);
    xStatus.textContent='';
    location.assign(intent.href);
   }catch(error){
