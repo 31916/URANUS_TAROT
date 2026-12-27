@@ -27,3 +27,7 @@ GitHub Pages は `main` ブランチの `/docs` を公開します。札の選�
 ## アクセス集計
 
 ページURL・閲覧日時・ページを表示していた時間を31916.chのCMSへ送り、この占い室の訪問数などを集計します。IPとブラウザー情報はサーバー上でHMAC変換し、生の値を保存しません。占うテーマ、選んだカード、鑑定結果は送信しません。DNTと制作者の除外設定を尊重します。計測の通信が失敗しても占いは動作します。
+
+## カードの効果音
+
+[Kenney の Casino Audio 1.1](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) から、手混ぜに `card-fan-1`、束を置くときに `card-place-2`、札をめくるときに `card-slide-4` を使用しています。配布物の License.txt で商用利用が認められている [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) の素材です。前後の無音を整え、モノラルMP3に変換しています。

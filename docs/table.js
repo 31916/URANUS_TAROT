@@ -75,7 +75,7 @@ function shuffle(savedPoses,initialAngle=0){
  const previous=new Map();
  const dirty=new Set();
  const contact=new Set();
- let frame=0,releaseTimer=0;
+ let frame=0,releaseTimer=0,nextBrush=0;
  function draw(i){
   const pose=poses[i],angle=pose.restAngle+pose.tilt;
   cards[i].style.transform='translate(-50%,-50%) translate3d('+pose.x*100+'cqw,'+pose.y*100+'cqh,0) rotate('+angle+'deg)';
@@ -83,6 +83,10 @@ function shuffle(savedPoses,initialAngle=0){
  }
  function paint(){
   frame=0;
+  if(dirty.size&&contact.size&&performance.now()>=nextBrush){
+   cardSounds.play('brush');
+   nextBrush=performance.now()+800;
+  }
   for(const i of dirty)draw(i);
   dirty.clear();
   cards.forEach((card,i)=>card.classList.toggle('brushed',!reduced&&contact.has(i)));
@@ -278,7 +282,8 @@ async function cut(dial,cards){
  for(const group of stackOrder){baseLevels[group]=stack.length;stack.push(...packets[group]);}
  stack.reverse();
  deck=stack.map(card=>identities.get(card));
- const animations=[];
+ const animations=[],landings=[];
+ const duration=motionTime(5000);
  packets.forEach((sheets,group)=>{
   const packet=document.createElement('div');
   packet.className='shuffle-packet';
@@ -307,9 +312,14 @@ async function cut(dial,cards){
    frames.push({offset:leave+.17*t,transform:pose(x*(1-u),(50-base*3)*u-17*Math.sin(Math.PI*u)),zIndex:30+base});
   }
   frames.push({offset:1,transform:pose(0,50-base*3),zIndex:30+base});
-  animations.push(packet.animate(frames,{duration:motionTime(5000),fill:'both'}));
+  animations.push(packet.animate(frames,{duration,fill:'both'}));
+  if(duration>1)landings.push(setTimeout(()=>cardSounds.play('stack'),(leave+.17)*duration));
  });
- return await finishMotion(animations)?stack:null;
+ try{
+  if(!await finishMotion(animations))return null;
+  if(duration===1)cardSounds.play('stack');
+  return stack;
+ }finally{landings.forEach(clearTimeout);}
 }
 // History keeps the previous deck. Turning a card replaces only its current
 // record so it keeps its orientation if it is returned to the table.

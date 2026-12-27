@@ -18,6 +18,64 @@ const cardArt=new Map();
 let pageMotion=new AbortController();
 let theme, mode, topic, count, deck, picks, current, choiceLabels;
 
+const cardSounds=setupCardSounds();
+function setupCardSounds(){
+ const Context=window.AudioContext||window.webkitAudioContext;
+ const clips=new Map(),active=new Set();
+ let context,output,enabled=true;
+ try{enabled=localStorage.getItem('uranus-tarot-sound')!=='off';}catch{}
+ const label=local('カードの効果音','Card sounds');
+ const toggle=button('',()=>{
+  enabled=!enabled;
+  try{localStorage.setItem('uranus-tarot-sound',enabled?'on':'off');}catch{}
+  update();
+  if(enabled)prepare();else stop();
+ },'sound-toggle');
+ toggle.setAttribute('aria-label',label);
+ toggle.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-on" d="M15.5 8a6 6 0 0 1 0 8M18.5 5a10 10 0 0 1 0 14"/><path class="sound-off" d="m16 9 6 6m0-6-6 6"/></svg>';
+ function update(){
+  toggle.setAttribute('aria-pressed',String(enabled));
+  toggle.title=label+local(enabled?' オン':' オフ',enabled?' on':' off');
+ }
+ update();
+ if(Context)document.querySelector('header').append(toggle);
+ function prepare(){
+  if(!enabled||!Context)return;
+  try{
+   if(!context){
+    context=new Context();
+    output=context.createGain();output.gain.value=.29;output.connect(context.destination);
+   }
+   if(context.state!=='running')context.resume().catch(()=>{});
+   for(const name of ['brush','stack','turn']){
+    if(clips.has(name))continue;
+    clips.set(name,null);
+    fetch('cards/card-'+name+'.mp3').then(response=>{
+     if(!response.ok)throw new Error();
+     return response.arrayBuffer();
+    }).then(data=>context.decodeAudioData(data)).then(buffer=>clips.set(name,buffer)).catch(()=>clips.delete(name));
+   }
+  }catch{}
+ }
+ function stop(){
+  for(const source of active)source.stop();
+  active.clear();
+ }
+ function play(name){
+  const buffer=clips.get(name);
+  if(!enabled||document.hidden||context?.state!=='running'||!buffer)return;
+  const source=context.createBufferSource();
+  source.buffer=buffer;source.connect(output);active.add(source);
+  source.onended=()=>{active.delete(source);source.disconnect();};
+  source.start();
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+ document.addEventListener('click',()=>{
+  if(enabled&&context&&context.state!=='running')context.resume().catch(()=>{});
+ },true);
+ return {prepare,play,stop};
+}
+
 function loadScript(src){
  if(!scripts.has(src)){
   const request=new Promise((resolve,reject)=>{
@@ -48,6 +106,7 @@ function rememberStep(restore){
  navigation.hidden=false;
 }
 function leavePage(){
+ cardSounds.stop();
  bottomBar.querySelector('.reading-actions')?.remove();
  pageMotion.abort();
  pageMotion=new AbortController();
@@ -168,6 +227,7 @@ function beginSpread(selected){
  stage.append(form);
 }
 function openTable(){
+ cardSounds.prepare();
  if(typeof shuffle==='function'){shuffle();return;}
  const stage=screen(local('札を時計回りに混ぜる','Shuffle clockwise'));
  const scene=pageMotion.signal;
@@ -326,6 +386,7 @@ function reveal(){
   readingActions(()=>{rememberStep(reveal);current++;reveal();});
  }
  readingGallery(s,cards,previousPositions);
+ cardSounds.play('turn');
 }
 function drawExtra(){
  rememberStep(reveal);
